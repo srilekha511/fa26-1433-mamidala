@@ -8,8 +8,6 @@ Replace this text with a one-sentence description of the research question.
 
 - Python 3.13.1. From the project root: `python3 -m pip install -r requirements.txt` (versions tested are pinned
   there). Run tests with `python3 -m pytest tests`.
-- The paper is built with LaTeX: a TeX distribution with `pdflatex`, `bibtex` and `latexmk` (tested with TinyTeX
-  v2026.12 plus its `makecell` package; MacTeX includes everything). Check with `latexmk --version`.
 
 ### Inputs
 
@@ -20,13 +18,11 @@ Shift API (pulled October-November 2026) and the Pangram API (pangram-4.1; paid,
 `data/raw/README.md` for each source. The Substack results (Section 5 and Tables 6, 7, 10 and 12 of the paper) were
 collected by hand and are typed into the paper; no data or code for them are in this repository yet.
 
-### Build the paper
+### Run the analyses
 
-From the project root, with the inputs in place: `bash run_all.sh`. It reruns the four analyses the paper reads
+From the project root, with the inputs in place: `bash run_all.sh`. It reruns the four analyses
 (`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`, `analyze_reddit_did.py`), which overwrite
-every number (`output/*.txt`), table (`output/*.tex`) and figure (`output/*.pdf`) that `paper/paper-latex.tex`
-inserts, then writes `paper/paper.pdf` and `paper/overleaf-upload.zip` (the source, bibliography and those output
-files, ready to upload to Overleaf as a new project).
+every number (`output/*.txt`), table (`output/*.tex`) and figure (`output/*.pdf`) in `output/`.
 
 ### Building the inputs
 
