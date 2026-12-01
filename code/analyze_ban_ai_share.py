@@ -5,7 +5,8 @@ Usage: python3 code/analyze_ban_ai_share.py   (after score_pangram_api.py; runs 
 Writes output/ban_ai_share_windows.csv (flagged share by group and window, and the pre-ChatGPT false-positive rate),
 output/ban_ai_share_estimates.csv (the difference-in-differences and its checks),
 output/ban_ai_share_leave_one_out.csv, output/ban_ai_share_heterogeneity.csv, output/ban_ai_share_removals.csv
-(how often flagged and other posts were removed, and the change at a ban) and output/ban_ai_share.png.
+(how often flagged and other posts were removed, and the change at a ban) and output/ban_ai_share.png; for the paper,
+Table 9 (output/ai-share.tex), Figure 2 (output/ban_ai_share.pdf) and the numbers its text quotes (output/*.txt).
 
 Outcome: 1 if Pangram's short prediction is "AI" (a "Mixed" post counts as not AI; the AI fraction of the text is a
 check). Sample: the chosen posts (score_pangram_api.select) in the pre (months -6..-1) and post (+1..+6) windows.
@@ -46,6 +47,7 @@ import pandas as pd
 from scipy.stats import norm
 
 import analyze_ban_did as posts_did
+import paper_results as pr
 from analyze_reddit_did import CONTROL, GRID, INK, MUTED, SURFACE, SWITCHER
 from reddit_subreddits import ROOT
 from score_pangram_api import CHOSEN, SCORES, wilson
@@ -211,7 +213,8 @@ def heterogeneity(share):
                          "mean_pre_share_pct": 100 * share.mean()})
 
 
-def plot(table, main, path):
+def plot(table, main, adjusted, path, title=True):
+    """title=False leaves the title and the estimates to the paper's caption (the PDF it includes)."""
     fig, ax = plt.subplots(figsize=(7, 4.4), facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
     x = np.arange(len(WINDOWS))
@@ -221,10 +224,17 @@ def plot(table, main, path):
         ax.errorbar(x + shift, t["ai_pct"], yerr=[t["ai_pct"] - t["ci_low"], t["ci_high"] - t["ai_pct"]],
                     color=color, marker="o", ms=6, lw=2, capsize=3, label=label, zorder=3)
     ax.set_xticks(x, ["Before ChatGPT\n(Mar-Aug 2022)", "6 months\nbefore the ban", "6 months\nafter the ban"])
-    fig.suptitle("Share of text posts Pangram flags as AI, around a subreddit's AI ban", x=0.01, ha="left",
-                 fontsize=12, color=INK)
-    ax.set_title(f"{main['n_bans']} bans · {main['n_posts']:,} posts · difference-in-differences "
-                 f"{main['did_pp']:+.1f} pp (95% CI {main['ci_low_pp']:+.1f} to {main['ci_high_pp']:+.1f})",
+    if title:
+        fig.suptitle("Share of text posts Pangram flags as AI, around a subreddit's AI ban", x=0.01, ha="left",
+                     fontsize=12, color=INK)
+    # The points are raw shares, so the unadjusted estimate is the one the lines show; the paper's headline
+    # estimate is the catch-up adjusted one, so both are labelled.
+    if title:
+        ax.set_title(f"{main['n_bans']} bans · {main['n_posts']:,} posts · difference-in-differences "
+                 f"{adjusted['did_pp']:+.1f} pp after controlling for catch-up "
+                 f"(95% CI {adjusted['ci_low_pp']:+.1f} to {adjusted['ci_high_pp']:+.1f});\n"
+                 f"{main['did_pp']:+.1f} pp unadjusted, as plotted "
+                 f"(95% CI {main['ci_low_pp']:+.1f} to {main['ci_high_pp']:+.1f})",
                  loc="left", fontsize=9, color=MUTED)
     ax.set_ylabel("Flagged as AI (%), 95% CI", color=MUTED, fontsize=9)
     ax.set_ylim(bottom=0)
@@ -236,8 +246,104 @@ def plot(table, main, path):
     for side in ("left", "bottom"):
         ax.spines[side].set_color(GRID)
     fig.tight_layout()
-    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor=SURFACE, metadata=posts_did.pdf_metadata(path))
     plt.close(fig)
+
+
+def export_paper(df, table, est, loo, rates, tests, het):
+    """Table 9 (the AI share around a ban), the counts in Tables 2 and 3, and the numbers the text quotes on the text
+    sample, the AI share, removals and exit."""
+    e = est.set_index("spec")
+    rows = [("Unweighted", "main: flagged AI, unweighted"),
+            ("Weighted to all text posts", "flagged AI, weighted to all text posts"),
+            ("Each ban weighted", f"flagged AI, each ban weighted equally (mean of 2x2s, cells of {MIN_CELL}+ posts)"),
+            ("AI fraction of text", "AI fraction of the text, unweighted"),
+            ("AI or Mixed", "flagged AI or Mixed, unweighted"),
+            ("Rule applied to text posts", "rule read: only bans whose rule covers text posts"),
+            ("Catch-up adjustment", "catch-up: adjust for pre-ban share (independent half) x post"),
+            ("Catch-up adjustment and rule applied to text posts", "catch-up adjusted, only bans whose rule covers text posts"),
+            ("Both windows after change in archive", f"capture regime: pre window from {LIVE_FROM} on"),
+            ("Catch-up adjustment", f"capture regime: pre window from {LIVE_FROM} on, catch-up adjusted")]
+    pr.tabular("ai-share", pr.wrap("6.5cm") + "lll", ["Specification", "Bans", "Estimate", "CI"],
+               [[label, pr.count(e.loc[k, "n_bans"]), pr.num(e.loc[k, "did_pp"], sign=True),
+                 pr.ci(e.loc[k, "ci_low_pp"], e.loc[k, "ci_high_pp"])] for label, k in rows])
+
+    main, adj = e.loc[rows[0][1]], e.loc[rows[6][1]]
+    adj_text, text = e.loc[rows[7][1]], e.loc[rows[5][1]]
+    w = table.set_index(["role", "window"])
+    scored = df[df["window"].isin(WINDOWS)]
+    sample = pd.read_csv(ROOT / "data" / "derived" / "ban_sample.csv")
+    drops = sample["drop"].fillna("")
+    rules = pd.read_csv(RULES)
+    scope = rules["scope"].value_counts()
+    posts_main = pd.read_csv(OUTPUT / "ban_did_estimates.csv").iloc[0]  # analyze_ban_did.py runs first
+    removed = rates[(rates["role"] == "treated") & (rates["window"] == "post")].set_index("ai")
+    change = tests.iloc[0]
+    h = het.set_index("term")
+    base = w.loc[("all", "baseline (false-positive rate)")]
+    screen = pd.read_csv(ROOT / "data" / "derived" / "ban_text_screen.csv")
+    others = [r for r in rows[1:] if not r[0].startswith("Catch-up")]
+    pr.stats({
+        # Table 3 (sample formation) and the text around it
+        "sample-candidates": pr.count(len(sample)),
+        "sample-drop-ai-rule-2023": pr.count((drops == "AI rule already in July 2023").sum()),
+        "sample-drop-undated": pr.count(drops.str.startswith("ban rule created before July 2023").sum()),
+        "sample-dated-bans": pr.count((drops == "").sum()),
+        "sample-active-bans": pr.count(posts_main["n_bans"]),
+        "text-bans": pr.count(main["n_bans"]),
+        "text-screen-banned": pr.count(screen[(screen["role"] == "treated") & screen["text_sub"]
+                                              & screen["subreddit"].isin(sample.loc[drops == "", "subreddit"])].shape[0]),
+        "ai-live-bans": pr.count(e.loc[rows[8][1], "n_bans"]),
+        # the range of the other unadjusted checks in Table 9 (all rows but the first and the catch-up ones)
+        "ai-other-min": pr.num(min(e.loc[k, "did_pp"] for _, k in others), sign=True) + "pp",
+        "ai-other-max": pr.num(max(e.loc[k, "did_pp"] for _, k in others), sign=True) + "pp",
+        # Table 2 (what the rule covers), from the rule read
+        "rule-n": pr.count(len(rules)), "rule-all": pr.count(scope.get("all", 0)),
+        "rule-text": pr.count(scope.get("text", 0)), "rule-image": pr.count(scope.get("image_only", 0)),
+        "rule-comments": pr.count(scope.get("comments_only", 0)), "rule-not-ban": pr.count(scope.get("not_ban", 0)),
+        "rule-unclear": pr.count(scope.get("unclear", 0) + scope.get("partial", 0)),
+        # The scored text sample
+        "text-posts": pr.count(len(scored)), "text-subreddits": pr.count(scored["subreddit"].nunique()),
+        "text-subreddits-banned": pr.count(scored.loc[scored["treated"], "subreddit"].nunique()),
+        "text-subreddits-comparison": pr.count(scored.loc[~scored["treated"], "subreddit"].nunique()),
+        "text-median-words": pr.count(scored["n_words"].median()),
+        "text-baseline-posts": pr.count(base["posts"]),
+        "text-false-positive-bound": pr.pct(np.ceil(base["ci_high"] * 100) / 100, d=2),  # rounded up: still a bound
+        "text-did-posts": pr.count(main["n_posts"]),
+        # The AI share by window (Figure 2) and the estimates (Table 9)
+        "ai-pre-banned": pr.pct(w.loc[("treated", "pre"), "ai_pct"]),
+        "ai-pre-comparison": pr.pct(w.loc[("control", "pre"), "ai_pct"]),
+        "ai-post-banned": pr.pct(w.loc[("treated", "post"), "ai_pct"]),
+        "ai-post-comparison": pr.pct(w.loc[("control", "post"), "ai_pct"]),
+        "ai-did": pr.num(main["did_pp"], sign=True) + "pp", "ai-did-ci": pr.ci(main["ci_low_pp"], main["ci_high_pp"]),
+        "ai-loo-min": pr.num(loo["did_pp"].min(), sign=True) + "pp",
+        "ai-loo-max": pr.num(loo["did_pp"].max(), sign=True) + "pp",
+        "ai-text-rule": pr.num(text["did_pp"], sign=True) + "pp",
+        # a subreddit starting 1 pp lower rises this many pp more
+        "ai-catchup-lambda": pr.num(-adj["pre_share_x_post_coef"], d=2) + "pp",
+        "ai-catchup-lambda-p": pr.p_text(adj["pre_share_x_post_p"]),
+        "ai-catchup": pr.num(adj["did_pp"], sign=True) + "pp", "ai-catchup-ci": pr.ci(adj["ci_low_pp"], adj["ci_high_pp"]),
+        "ai-catchup-number": pr.num(adj["did_pp"], sign=True),
+        "ai-catchup-lo": pr.num(adj["ci_low_pp"]), "ai-catchup-hi": pr.num(adj["ci_high_pp"]),
+        "ai-catchup-text": pr.num(adj_text["did_pp"], sign=True) + "pp",
+        "ai-catchup-text-ci": pr.ci(adj_text["ci_low_pp"], adj_text["ci_high_pp"]),
+        "ai-catchup-text-lo": pr.num(adj_text["ci_low_pp"]) + "pp",
+        "ai-catchup-bans": pr.count(adj["n_bans"]), "ai-catchup-posts": pr.count(adj["n_posts"]),
+        # Removals
+        "removed-flagged-post": pr.count(removed.loc["flagged AI", "removed"]),
+        "flagged-post-banned": pr.count(removed.loc["flagged AI", "posts"]),
+        "removed-flagged-post-pct": pr.pct(removed.loc["flagged AI", "removed_share"]),
+        "removed-other-post-pct": pr.pct(removed.loc["not flagged", "removed_share"]),
+        "removed-did": pr.num(change["did_pp"], sign=True) + "pp",
+        "removed-did-ci": pr.ci(change["ci_low_pp"], change["ci_high_pp"]),
+        # Exit (Prediction 2)
+        "exit-bans": pr.count(h.loc["slope_change_x_share", "n_bans"]),
+        "exit-slope": pr.num(h.loc["slope_change_x_share", "pct"], sign=True) + "pp",
+        "exit-slope-p": pr.p_text(h.loc["slope_change_x_share", "p"]),
+        "exit-jump": pr.pct(h.loc["jump_x_share", "pct"], sign=True),
+        "exit-jump-p": pr.p_text(h.loc["jump_x_share", "p"]),
+        "exit-mean-share": pr.pct(h.loc["slope_change_x_share", "mean_pre_share_pct"]),
+    })
 
 
 def main():
@@ -284,7 +390,10 @@ def main():
     het.round(4).to_csv(OUTPUT / "ban_ai_share_heterogeneity.csv", index=False)
     print(het.round(4).to_string(index=False))
 
-    plot(table, est.iloc[0], OUTPUT / "ban_ai_share.png")
+    adjusted = est.set_index("spec").loc["catch-up: adjust for pre-ban share (independent half) x post"]
+    plot(table, est.iloc[0], adjusted, OUTPUT / "ban_ai_share.png")
+    plot(table, est.iloc[0], adjusted, OUTPUT / "ban_ai_share.pdf", title=False)
+    export_paper(df, table, est, loo, rates, tests, het)
 
 
 if __name__ == "__main__":

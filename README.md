@@ -4,7 +4,31 @@ Replace this text with a one-sentence description of the research question.
 
 ## Reproducing the project
 
-Python 3.13 with pandas, pyarrow, beautifulsoup4 and pytest. Run tests with `python3 -m pytest tests`.
+### Software setup
+
+- Python 3.13.1. From the project root: `python3 -m pip install -r requirements.txt` (versions tested are pinned
+  there). Run tests with `python3 -m pytest tests`.
+- The paper is built with LaTeX: a TeX distribution with `pdflatex`, `bibtex` and `latexmk` (tested with TinyTeX
+  v2026.12 plus its `makecell` package; MacTeX includes everything). Check with `latexmk --version`.
+
+### Inputs
+
+The paper's analyses read `data/derived/` (ban samples, monthly post counts, the scored text sample and its Pangram
+scores), `data/hand_coded/` (committed) and the cached Arctic Shift posts and comments in `data/raw/arctic/`.
+`data/raw/` and `data/derived/` are not in Git; the steps below rebuild them from the AIRules release, the Arctic
+Shift API (pulled October-November 2026) and the Pangram API (pangram-4.1; paid, needs an API key). See
+`data/raw/README.md` for each source. The Substack results (Section 5 and Tables 6, 7, 10 and 12 of the paper) were
+collected by hand and are typed into the paper; no data or code for them are in this repository yet.
+
+### Build the paper
+
+From the project root, with the inputs in place: `bash run_all.sh`. It reruns the four analyses the paper reads
+(`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`, `analyze_reddit_did.py`), which overwrite
+every number (`output/*.txt`), table (`output/*.tex`) and figure (`output/*.pdf`) that `paper/paper-latex.tex`
+inserts, then writes `paper/paper.pdf` and `paper/overleaf-upload.zip` (the source, bibliography and those output
+files, ready to upload to Overleaf as a new project).
+
+### Building the inputs
 
 Reddit sample, in order. Steps marked *by hand* edit files in `data/hand_coded/`.
 

@@ -4,7 +4,8 @@ out, and does a ban change either.
 Usage: python3 code/analyze_ban_readers.py   (after fetch_ban_comments.py)
        python3 code/analyze_ban_readers.py callouts   write 60 random call-out matches for a precision check
 Writes output/ban_readers_summary.csv (each outcome for flagged and other posts, by group and window) and
-output/ban_readers_estimates.csv.
+output/ban_readers_estimates.csv; for the paper, Table 6 (output/reddit-summary.tex), Table 11 (output/readers.tex)
+and the numbers its text quotes (output/readers-*.txt).
 
 Outcomes, per scored post:
   score       the post's score 1-3 days after posting. From mid-2023 Arctic Shift captures posts within seconds, when
@@ -33,6 +34,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
+import paper_results as pr
 from analyze_ban_ai_share import dummies, load
 from fetch_ban_comments import CACHE as COMMENTS
 from reddit_subreddits import ROOT
@@ -204,6 +206,69 @@ def main():
     est = estimates(df)
     est.round(4).to_csv(OUTPUT / "ban_readers_estimates.csv", index=False)
     print(est.round(3).to_string(index=False))
+    export_paper(df, est)
+
+
+def export_paper(df, est):
+    """Table 6 (the scored Reddit text posts), Table 11 (reader responses) and the numbers the text quotes."""
+    groups = [df[df["treated"]], df[~df["treated"]], df]
+    after = lambda g: g[g["window"].isin(["pre", "post"])]
+    miqr = lambda x: f"{pr.count(x.median())} ({pr.count(x.quantile(0.25))}-{pr.count(x.quantile(0.75))})"
+    each = lambda f: [f(g) for g in groups]
+    pr.tabular("reddit-summary", pr.wrap("5.2cm") + "lll", ["", "Banned Subreddits", "Comparison Subreddits", "All"], [
+        ["Subreddits", *each(lambda g: pr.count(g["subreddit"].nunique()))],
+        ["Posts scored", *each(lambda g: pr.count(len(g)))],
+        ["Of which: March-August 2022 (before ChatGPT)", *each(lambda g: pr.count((g["window"] == "baseline").sum()))],
+        ["Of which: 6 months before the ban", *each(lambda g: pr.count((g["window"] == "pre").sum()))],
+        ["Of which: 6 months after the ban", *each(lambda g: pr.count((g["window"] == "post").sum()))],
+        ["Words (Median (IQR))", *each(lambda g: miqr(g["n_words"]))],
+        ["labeled AI, after ChatGPT (\\%)", *each(lambda g: pr.num(100 * after(g)["ai"].mean()))],
+        ["labeled Mixed (\\%)", *each(lambda g: pr.num(100 * (g["prediction_short"] == "Mixed").mean()))],
+        ["Removed by a moderator (\\%)", *each(lambda g: pr.num(100 * g["removed_any"].mean()))],
+        ["Score (Median (IQR))", *each(lambda g: miqr(g.loc[g["recaptured"], "score_snapshot"]))],
+        ["Comments within 7 days (Median (IQR))", *each(lambda g: miqr(g["comments"].dropna()))],
+        # Any comment the archive records, at any time and by anyone (the comment counts above are narrower).
+        ["Posts with at least one comment (\\%)", *each(lambda g: pr.num(100 * (g["num_comments"] > 0).mean()))],
+        ["Posts called out as AI by a commenter", *each(lambda g: pr.count(g["callout"].sum()))]])
+
+    e = est.set_index(["outcome", "spec"])
+    outcomes = [("Log(1 + score) 1-3 days", "log(1 + score) at 1-3 days", 1, 2),
+                ("Log(1 + comments) First week", f"log(1 + comments in {COMMENT_DAYS} days)", 1, 2),
+                ("Called out (\\%)", "called out as AI (share of posts)", 100, 1)]
+    rows = []
+    for label, key, scale, d in outcomes:
+        a, b = e.loc[(key, "AI penalty")], e.loc[(key, "change in the AI penalty at a ban")]
+        rows.append([label, pr.num(scale * a["coef"], d, sign=True), pr.ci(scale * a["ci_low"], scale * a["ci_high"], d),
+                     pr.num(scale * b["coef"], d, sign=True), pr.ci(scale * b["ci_low"], scale * b["ci_high"], d),
+                     f"{pr.count(a['posts'])} ({pr.count(a['flagged_posts'])})"])
+    pr.tabular("readers", pr.wrap("3cm") + "lllll", ["Outcome", "labeled vs Other", "CI", "Ban", "CI", "Posts (labeled)"], rows)
+
+    score = e.loc[(outcomes[0][1], "AI penalty")]
+    comments = e.loc[(outcomes[1][1], "AI penalty")]
+    comments_ban = e.loc[(outcomes[1][1], "change in the AI penalty at a ban")]
+    d = after(df)
+    flagged, other = d[d["ai"] == 1], d[d["ai"] == 0]
+    codes = pd.read_csv(CODES)
+    pr.stats({
+        "readers-posts-with-comments": pr.count(df["fetched"].sum()),
+        "readers-score-posts": pr.count(score["posts"]),
+        "readers-score-posts-all": pr.count(df["recaptured"].sum()),
+        "readers-callout-matches": pr.count(len(codes)), "readers-callout-confirmed": pr.count(codes["callout"].sum()),
+        "readers-callout-rejected": pr.count(len(codes) - codes["callout"].sum()),
+        "readers-callout-posts": pr.count(df["callout"].sum()),
+        "readers-labeled-after-pct": pr.pct(100 * d["ai"].mean()),
+        "readers-removed-pct": pr.pct(100 * df["removed_any"].mean()),
+        "readers-comments-pct": pr.pct(-100 * np.expm1(comments["coef"]), d=0),
+        "readers-comments": pr.num(comments["coef"], 2), "readers-comments-ci": pr.ci(comments["ci_low"], comments["ci_high"], 2),
+        "readers-score": pr.num(score["coef"], 2), "readers-score-ci": pr.ci(score["ci_low"], score["ci_high"], 2),
+        "readers-callout-flagged-pct": pr.pct(100 * flagged["callout"].mean()),
+        "readers-callout-flagged": f"{pr.count(flagged['callout'].sum())}/{pr.count(len(flagged))}",
+        "readers-callout-other-pct": pr.pct(100 * other["callout"].mean(), d=2),
+        "readers-callout-other": f"{pr.count(other['callout'].sum())}/{pr.count(len(other))}",
+        "readers-comments-ban": pr.num(comments_ban["coef"], 2, sign=True),
+        "readers-comments-ban-ci": pr.ci(comments_ban["ci_low"], comments_ban["ci_high"], 2),
+        "readers-flagged-pre-banned": pr.count(d[d["treated"] & (d["window"] == "pre")]["ai"].sum()),
+    })
 
 
 if __name__ == "__main__":

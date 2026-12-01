@@ -33,3 +33,14 @@ data/raw/*
 !data/raw/README.md
 data/derived/*
 !data/derived/README.md
+
+# Paper build intermediates (paper/paper.pdf is rebuilt by run_all.sh)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.out
+paper/*.synctex.gz
+paper/paper.pdf
+paper/overleaf-upload.zip

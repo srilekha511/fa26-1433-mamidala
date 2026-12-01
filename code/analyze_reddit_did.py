@@ -2,7 +2,8 @@
 
 Usage: python3 code/analyze_reddit_did.py   (after build_reddit_posts.py and select_controls.py)
 Writes output/flair_event_study.png, output/flair_did_estimates.csv, output/posts_event_study.png and
-output/posts_did_estimates.csv.
+output/posts_did_estimates.csv; for the paper's appendix, Table A1 (output/flair-switchers.tex), Figure A1
+(output/flair_event_study.pdf) and output/flair-control-pre-wallpaper.txt.
 
 Flaired share: each switcher is compared with subreddits whose label stays voluntary for its whole
 event window, the voluntary_throughout group and switchers that mandate only after the window ends.
@@ -21,6 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+import paper_results as pr
 from reddit_subreddits import FIRST_MONTH, ROOT
 
 DERIVED = ROOT / "data" / "derived"
@@ -103,8 +105,9 @@ def flair_study(rules, m, switchers):
         panels.append((title, event, 100 * own["share"], 100 * ctrl, own["live"] < 0.5, controls))
     est = pd.DataFrame(rows)
     est.round(4).to_csv(OUTPUT / "flair_did_estimates.csv", index=False)
-    plot(panels, OUTPUT / "flair_event_study.png", "Flaired share of posts around the switch to mandatory AI labels",
-         "Posts with an AI flair (%)", "Controls (label still voluntary)", zero_floor=True)
+    for path, title in [(OUTPUT / "flair_event_study.png", "Flaired share of posts around the switch to mandatory AI labels"),
+                        (OUTPUT / "flair_event_study.pdf", None)]:
+        plot(panels, path, title, "Posts with an AI flair (%)", "Controls (label still voluntary)", zero_floor=True)
     return est
 
 
@@ -148,13 +151,34 @@ def main():
     switchers = rules.index[rules["group"] == "switcher"].sort_values(key=lambda s: rules.loc[s, "E"])
     OUTPUT.mkdir(exist_ok=True)
     pd.set_option("display.width", 200)
+    results = {}
     for name, study in [("flaired share", flair_study), ("posts per month", posts_study)]:
         if study is posts_study and not (DERIVED / "control_monthly_posts.csv").exists():
             print("\nskipping posts per month: run select_controls.py first")
             continue
-        est = study(rules, m, switchers)
+        est = results[name] = study(rules, m, switchers)
         print(f"\n{name}:\n" + est.drop(columns="controls").round(3).to_string(index=False))
         print(f"mean DiD across switchers: {est['did'].mean():+.3f}")
+    if len(results) == 2:
+        export_paper(*results.values())
+
+
+def export_paper(flair, posts):
+    """The paper's Table A1: each switcher's flaired share and posts per month around its mandate."""
+    posts = posts.set_index("switcher")
+    dates = lambda n: f"{int(n)} date" + ("" if n == 1 else "s")
+    rows = []
+    for r in flair.itertuples(index=False):
+        q = posts.loc[r.switcher]
+        rows.append([f"{r.switcher} ({r.mandate_month})",
+                     f"{pr.pct(100 * r.share_pre)} to {pr.pct(100 * r.share_post)}",
+                     f"{pr.num(100 * r.did, sign=True)}pp ({r.placebo_p:.2f} - {dates(r.n_placebo_dates)})",
+                     f"{pr.pct(q['did_pct'], d=0, sign=True)} ({q['placebo_p']:.2f})"])
+    pr.tabular("flair-switchers", pr.wrap("2.9cm") + pr.wrap("3.1cm") + pr.wrap("4cm") + pr.wrap("3.6cm"), ["Switcher", "Flair Proportion (Pre to Post)",
+                                           "Flair Proportion (DiD - placebo $p$)", "Posts per Month (DiD - placebo $p$)"],
+               rows)
+    wall = flair.set_index("switcher").loc["wallpaper"]
+    pr.stat("flair-control-pre-wallpaper", pr.pct(100 * wall["control_pre"]))
 
 
 def plot(panels, path, title, ylabel, control_label, zero_floor=False):
@@ -188,11 +212,13 @@ def plot(panels, path, title, ylabel, control_label, zero_floor=False):
                plt.Line2D([], [], color=CONTROL, lw=2, marker="o", ms=4, label=control_label)]
     if any(p[4] is not None for p in panels):
         handles.append(plt.Rectangle((0, 0), 1, 1, color=GRID, label="Captured weeks late (before mid-2023)"))
-    fig.suptitle(title, x=0.01, ha="left", y=0.995, fontsize=12, color=INK)
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.005, 0.955), ncol=3, frameon=False,
-               fontsize=9, labelcolor=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.91))
-    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    if title:  # None leaves the title to the paper (the PDF it includes)
+        fig.suptitle(title, x=0.01, ha="left", y=0.995, fontsize=12, color=INK)
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.005, 0.955 if title else 0.995), ncol=3,
+               frameon=False, fontsize=9, labelcolor=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.91 if title else 0.95))
+    metadata = {"CreationDate": None, "ModDate": None} if str(path).endswith(".pdf") else None
+    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor=SURFACE, metadata=metadata)
     plt.close(fig)
 
 

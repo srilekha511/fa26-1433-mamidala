@@ -3,6 +3,8 @@ same AIRules topic.
 
 Usage: python3 code/analyze_ban_did.py   (after build_ban_sample.py)
 Writes output/ban_event_study.png, output/ban_event_study.csv (one coefficient per month),
+the paper's Table 4 and Table 8 (output/ban-sample-sizes.tex, output/ban-posts.tex), Figure 1
+(output/ban_matched_event_study.pdf) and the numbers its text quotes (output/ban-*.txt),
 output/ban_matched_estimates.csv (the growth-matched checks),
 output/ban_did_estimates.csv (the pooled estimate and its robustness checks) and output/ban_trend_break.csv
 (banned subreddits' own pre-ban trend and its break at the ban, for when the pre-trend test fails).
@@ -32,6 +34,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import chi2, norm
 
+import paper_results as pr
 from analyze_reddit_did import CONTROL, GRID, INK, MUTED, SURFACE, SWITCHER
 from reddit_subreddits import FIRST_MONTH, LAST_MONTH, ROOT
 
@@ -198,7 +201,7 @@ def main():
     pd.set_option("display.width", 200)
     print(est.round(3).to_string(index=False))
     print(f"joint test that the 11 leads are zero: p = {pre_p:.3f}")
-    tb = trend_break(df)
+    tb = tb_main = trend_break(df)
     pd.DataFrame([{"term": k, "coef_log": b, "se": se, "pct": 100 * np.expm1(b), "p": p} for k, (b, se, p) in tb.items()]
                  ).round(4).to_csv(OUTPUT / "ban_trend_break.csv", index=False)
     print("trend break (±12 months): " + "; ".join(f"{k} {100 * np.expm1(b):+.2f}% (p = {p:.3f})"
@@ -219,9 +222,74 @@ def main():
                                                                            index=False)
     print(matched.round(3).to_string(index=False))
     plot_matched(paths, OUTPUT / "ban_matched_event_study.png")
+    plot_matched(paths, OUTPUT / "ban_matched_event_study.pdf", title=False)
+    export_paper(df, treated, controls, posts, est, pre_p, tb_main, matched)
 
 
-def plot_matched(paths, path):
+def export_paper(df, treated, controls, posts, est, pre_p, tb, matched):
+    """The paper's Table 4 (banned and comparison subreddits), Table 8 (posts around a ban) and the numbers its text
+    quotes from them."""
+    bans = df.loc[df["treated"], "stack"].unique()
+    comp = df.loc[~df["treated"], "subreddit"].unique()
+    subs = treated.loc[bans, "subscribers_jul23"]
+    comp_subs = controls.drop_duplicates("subreddit").set_index("subreddit").loc[comp, "subscribers_jul23"]
+    # Banned: each subreddit's median month over the 12 months before its ban. Comparison: median month in 2023.
+    ban_ppm = pd.Series([posts.loc[[pd.Period(treated.loc[s, "ban_date"][:7], "M") - i for i in range(1, PRE_MONTHS + 1)],
+                                   s].median() for s in bans])
+    comp_ppm = posts.loc[[m for m in posts.index if m.year == 2023], comp].median()
+    miqr = lambda x: f"{pr.count(x.median())} ({pr.count(x.quantile(0.25))}-{pr.count(x.quantile(0.75))})"
+    pr.tabular("ban-sample-sizes", pr.wrap("3cm") + "ll", ["", "Banned Subreddits", "Comparison Subreddits"],
+               [["", pr.count(len(bans)), pr.count(len(comp))],
+                ["July 2023 subscribers (Median (IQR))", miqr(subs), miqr(comp_subs)],
+                ["Posts per month (Median (IQR))", miqr(ban_ppm), miqr(comp_ppm)]])
+
+    e = est.set_index("spec")
+    m = matched.set_index("spec")
+    row = lambda label, r: [label, pr.count(r["n_bans"]), pr.pct(r["did_pct"], sign=True),
+                            pr.ci(r["ci_low_pct"], r["ci_high_pct"]), pr.p_value(r["p"])]
+    tb_row = lambda label, k, unit="": [label + unit, pr.count(len(bans)), pr.pct(100 * np.expm1(tb[k][0]), sign=True),
+                                        pr.ci(100 * np.expm1(tb[k][0] - 1.96 * tb[k][1]),
+                                              100 * np.expm1(tb[k][0] + 1.96 * tb[k][1])), pr.p_value(tb[k][2])]
+    pr.tabular("ban-posts", pr.wrap("7cm") + "llll", ["Specification", "Bans", "Change in posts", "95\\% CI", "$p$"], [
+        row("Difference in differences, six months either side", e.loc["main: topic comparison group, +/-6 months"]),
+        row("Same, 12 months either side", e.loc["+/-12 months"]),
+        row("Same, own two matched subreddits only", e.loc["own 2 matched comparison subreddits only"]),
+        row("Same, Content Generation communities", e.loc["Content Generation communities"]),
+        row("Same, other communities", e.loc["other communities"]),
+        row("Same, dropping bans dated by a full rule rewrite", e.loc["drop bans dated by a full rule rewrite"]),
+        row("Placebo: each ban moved 12 months earlier", e.loc["placebo: ban moved 12 months earlier"]),
+        tb_row("Trend break: pre-ban trend ($\\delta_1$)", "trend", ", per month"),
+        tb_row("Trend break: jump at the ban ($\\delta_2$)", "jump"),
+        tb_row("Trend break: change in growth after the ban ($\\delta_3$)", "slope_change", ", per month"),
+        row("Matched on growth, months $-$12 to $-$1: difference in differences",
+            m.loc["matched on growth, months -12..-1"]),
+        row("Matched on growth, months $-$12 to $-$7 only: difference in differences",
+            m.loc["matched on growth, months -12..-7 only"])])
+
+    main, placebo = e.loc["main: topic comparison group, +/-6 months"], e.loc["placebo: ban moved 12 months earlier"]
+    late = m.loc["matched on growth, months -12..-7 only"]
+    zero = np.isclose(df["y"], 0)
+    pr.stats({
+        "ban-n": pr.count(len(bans)), "ban-comparison-n": pr.count(len(comp)),
+        "ban-n-2023": pr.count((treated.loc[bans, "ban_date"].str[:4] == "2023").sum()),
+        "ban-n-2024": pr.count((treated.loc[bans, "ban_date"].str[:4] == "2024").sum()),
+        "ban-n-content": pr.count(e.loc["Content Generation communities", "n_bans"]),
+        "ban-comparison-drawn": pr.count(controls["subreddit"].nunique()),
+        "ban-posts-did": pr.pct(main["did_pct"], sign=True),
+        "ban-posts-did-ci": pr.ci(main["ci_low_pct"], main["ci_high_pct"]),
+        "ban-posts-pretrend-p": pr.p_text(pre_p),
+        "ban-posts-placebo": pr.pct(placebo["did_pct"], sign=True), "ban-posts-placebo-p": pr.p_text(placebo["p"]),
+        "ban-matched-trend": pr.pct(late["trend_pct"], sign=True), "ban-matched-trend-p": pr.p_text(late["trend_p"]),
+        "ban-matched-jump": pr.pct(late["jump_pct"], sign=True), "ban-matched-jump-p": pr.p_text(late["jump_p"]),
+        "ban-matched-slope": pr.num(late["slope_change_pct"], sign=True) + "pp",
+        "ban-matched-slope-p": pr.p_text(late["slope_change_p"]),
+        "ban-zero-months": pr.count(zero.sum()), "ban-stack-months": pr.count(len(df)),
+        "ban-zero-months-pct": pr.pct(100 * zero.mean(), d=2), "ban-zero-months-banned": pr.count((zero & df["treated"]).sum()),
+    })
+
+
+def plot_matched(paths, path, title=True):
+    """title=False leaves the title to the paper (the PDF it includes)."""
     fig, ax = plt.subplots(figsize=(8, 4.6), facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
     pct = lambda x: 100 * np.expm1(x)
@@ -233,8 +301,9 @@ def plot_matched(paths, path):
                         color=color, alpha=0.12, lw=0, zorder=1)
         ax.plot(t["rel"], pct(t["coef"]), color=color, lw=2, marker="o", ms=4, zorder=3,
                 label=f"Comparison subreddits {name} (marked on the axis)".replace("..", " to "))
-    fig.suptitle("Posts per month around an AI ban, against subreddits matched on pre-ban growth",
-                 x=0.01, ha="left", fontsize=12, color=INK)
+    if title:
+        fig.suptitle("Posts per month around an AI ban, against subreddits matched on pre-ban growth",
+                     x=0.01, ha="left", fontsize=12, color=INK)
     ax.legend(loc="upper left", frameon=False, fontsize=8.5, labelcolor=INK)
     ax.set_xlabel("Months relative to the ban", color=MUTED, fontsize=9)
     ax.set_ylabel("Change in posts vs matched subreddits (%)", color=MUTED, fontsize=9)
@@ -245,8 +314,13 @@ def plot_matched(paths, path):
     for side in ("left", "bottom"):
         ax.spines[side].set_color(GRID)
     fig.tight_layout()
-    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor=SURFACE, metadata=pdf_metadata(path))
     plt.close(fig)
+
+
+def pdf_metadata(path):
+    """No creation date in a PDF, so an unchanged figure gives an unchanged file."""
+    return {"CreationDate": None, "ModDate": None} if str(path).endswith(".pdf") else None
 
 
 def plot(table, main, pre_p, path):
