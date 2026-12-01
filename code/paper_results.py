@@ -1,6 +1,6 @@
 """Write the numbers and tables the paper reads from output/.
 
-paper/paper-latex.tex inserts output/<name>.txt with \\stat{name} and output/<name>.tex with \\tbl{name}{title}. Each
+The paper inserts output/<name>.txt with \\stat{name} and output/<name>.tex with \\tbl{name}{title}. Each
 analysis script calls these helpers for the results it computes, so every run overwrites what the paper shows.
 Text is LaTeX: a stat file holds only the formatted value, and a table file holds a bare tabular with no caption.
 """

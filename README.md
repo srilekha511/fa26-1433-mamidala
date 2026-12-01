@@ -72,7 +72,7 @@ Earlier exploratory scripts: `code/fetch_flair_counts.py`, then `code/plot_wallp
 | `data/raw/` | Original source data; ignored by Git unless explicitly allowed |
 | `data/derived/` | Data created by the project's code; ignored by Git unless explicitly allowed |
 | `output/` | Generated figures, tables, and other results |
-| `paper/` | Paper source files and rendered drafts |
+| `docs/` | Project notes, including the Reddit analysis sample memo (`docs/analysis-sample-memo.md`) |
 
 ## Working practices
 

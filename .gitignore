@@ -33,3 +33,6 @@ data/raw/*
 !data/raw/README.md
 data/derived/*
 !data/derived/README.md
+
+# Paper drafts are kept locally, not in Git
+paper/
