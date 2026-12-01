@@ -31,6 +31,12 @@ Two things to know before you start:
 - **Stopped downloads can be restarted.** The fetch scripts save as they go and skip what is already saved, so if
   one stops, run the same command again.
 
+**Shortcut:** after step 0, `bash build_inputs.sh` runs steps 1 to 4 in order. Before the paid Pangram scoring, it
+shows how many posts and words are left and asks before spending credits (`--yes` skips the question, `--no-paid`
+stops there). It skips the steps that only fed the committed hand coding (3.1, 3.2, 3.3 and 3.5) and never reruns
+the Substack draws. If it stops, run it again: finished downloads and scores are skipped. The steps below are what it
+runs, for doing them one at a time.
+
 #### Step 0: Set up
 
 1. Install Python 3.13.1, then the packages: `python3 -m pip install -r requirements.txt`.
@@ -121,7 +127,7 @@ Earlier exploratory scripts, not used in the results: `code/fetch_flair_counts.p
 
 ### Run the analyses
 
-With steps 0 to 3 done, from the project root: `bash run_all.sh`. It reruns the four Reddit analyses
+With the inputs built (`bash build_inputs.sh`, or steps 0 to 3), from the project root: `bash run_all.sh`. It reruns the four Reddit analyses
 (`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`, `analyze_reddit_did.py`), which overwrite
 every number (`output/*.txt`), table (`output/*.tex`) and figure (`output/*.pdf`) in `output/`.
 
