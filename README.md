@@ -40,12 +40,12 @@ sources, and where each belongs:
 |---|---|---|---|
 | AIRules (Lloyd et al., CHI 2025) | `longitudinal_subreddit_set.csv` and `rules_subreddit_set.csv` from github.com/sTechLab/AIRules (Git LFS) | `data/raw/airules/` | Step 1 below |
 | Arctic Shift Reddit archive | Posts and comments pulled October-November 2026 | `data/raw/arctic/` | Steps 2 and 3 (no account needed) |
-| Pangram API scores | Model pangram-4.1 | `data/derived/`, `data/raw/pangram*/` | Steps 2.4 and 4.3 (paid; needs an API key) |
-| Substack public pages | Post text and engagement for the coded sample | `data/derived/` | Step 4 (no account needed) |
+| Pangram API scores | Model pangram-4.1 | `data/derived/`, `data/raw/pangram*/` | Steps 2.4 and 4.2 (paid; needs an API key) |
+| Substack public pages | Post text, engagement and comments for the coded sample, fetched November 13, 2026 | `data/derived/`, `data/raw/substack_comments/` | Step 4 (no account needed) |
 | Hand coding | Approved AI flairs, rule dates, the coded Substack samples, call-out codes | `data/hand_coded/` | Already committed |
 
 `data/raw/README.md` documents each source and its access dates. The paid Pangram API is the only input that needs
-an account: anyone with a key can rerun steps 2.4 and 4.3. Every random draw uses a seed fixed in the code (for
+an account: anyone with a key can rerun steps 2.4 and 4.2. Every random draw uses a seed fixed in the code (for
 example `SEED = 1433` in the Substack scripts, and seeds from each subreddit and window in `sample_ban_text.py`), so
 the samples come out the same on every run.
 
@@ -113,20 +113,18 @@ The Substack sample was drawn and hand coded once, and the coded files are commi
 (*By hand*: each post was opened while logged in to Substack, "Scan for AI text" was run, and the result was
 recorded; see `code/substack_pilot.py` for the columns.)
 
-To rebuild the Substack results from the coded files:
+To rebuild the Substack inputs from the coded files:
 
-1. `python3 code/analyze_substack_sample.py`: how often authors turn AI detection off, and who does.
-2. `python3 code/check_substack_pilot.py`: checks the pilot sheet and summarizes it.
-3. Score the posts with detection off using the Pangram API (**paid**):
+1. `python3 code/check_substack_pilot.py`: checks the pilot sheet and summarizes it.
+2. Score the posts with detection off using the Pangram API (**paid**):
    1. `python3 code/score_substack_off.py fetch` downloads the text of the posts with detection off.
    2. `python3 code/score_substack_off.py fetch calib` downloads the posts used to compare the API with the
       reader scan.
    3. `python3 code/score_substack_off.py project` shows the posts and words to score, before paying.
    4. `python3 code/score_substack_off.py run` scores every downloaded post not yet scored.
-4. `python3 code/fetch_substack_engagement.py`: downloads likes, comment counts, restacks and comments.
-5. `python3 code/analyze_substack_readers.py`: the reader-side Substack results.
+3. `python3 code/fetch_substack_engagement.py`: downloads likes, comment counts, restacks and comments.
 
-`run_all.sh` does not run the Substack scripts, so step 4 is the only way to rebuild them.
+The Substack analyses themselves run in `run_all.sh` (below), like the Reddit ones.
 `code/build_substack_frame.py` builds a larger Substack sample. It has not been run yet, and no result uses it.
 
 #### Optional: search for more study subreddits
@@ -148,7 +146,8 @@ bash run_all.sh
 ```
 
 It reruns the four Reddit analyses (`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`,
-`analyze_reddit_did.py`), which overwrite every number (`output/*.txt`), table (`output/*.tex`) and figure
+`analyze_reddit_did.py`) and the three Substack ones (`analyze_substack_sample.py`, `analyze_substack_readers.py`,
+`analyze_substack_paper.py`), which overwrite every number (`output/*.txt`), table (`output/*.tex`) and figure
 (`output/*.pdf`) the paper reads, then builds the paper. **The PDF is `paper/paper.pdf`.**
 
 ## Repository structure

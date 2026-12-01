@@ -17,6 +17,10 @@ PYTHON=python3
   "$PYTHON" analyze_ban_ai_share.py  # Tables 2, 3 and 9, Figure 2 (needs analyze_ban_did.py's output)
   "$PYTHON" analyze_ban_readers.py   # Tables 6 and 11
   "$PYTHON" analyze_reddit_did.py    # Appendix Table A1 and Figure A1
+  # Substack (Section 5 and the Substack results)
+  "$PYTHON" analyze_substack_sample.py    # detection-off shares and AI comparisons (CSVs the next two read)
+  "$PYTHON" analyze_substack_readers.py   # engagement estimates
+  "$PYTHON" analyze_substack_paper.py     # the four Substack tables and the numbers the text quotes
 )
 
 # 2. Paper: build paper/paper.pdf (from the project root).

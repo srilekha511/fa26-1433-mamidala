@@ -26,11 +26,12 @@ def wrap(width):
     return rf">{{\raggedright\arraybackslash}}p{{{width}}}"
 
 
-def tabular(name, colspec, header, rows, midrules=()):
+def tabular(name, colspec, header, rows, midrules=(), size=None):
     """output/<name>.tex: a booktabs tabular. header and each row are lists of LaTeX cells; a \\midrule goes before
-    every row index in midrules."""
+    every row index in midrules. size (e.g. "small") sets the font size for a wide table."""
     OUTPUT.mkdir(exist_ok=True)
-    lines = [rf"\begin{{tabular}}{{{colspec}}}", r"\toprule", " & ".join(header) + r" \\", r"\midrule"]
+    lines = [rf"\{size}"] if size else []
+    lines += [rf"\begin{{tabular}}{{{colspec}}}", r"\toprule", " & ".join(header) + r" \\", r"\midrule"]
     for i, row in enumerate(rows):
         if i in midrules:
             lines.append(r"\midrule")

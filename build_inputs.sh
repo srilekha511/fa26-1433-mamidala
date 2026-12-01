@@ -67,13 +67,12 @@ run select_controls.py
 
 # ---- Step 4: Substack, free part -------------------------------------------------------------------------------
 step "Step 4: Substack sample, post text and engagement"
-run analyze_substack_sample.py
 run check_substack_pilot.py
 run score_substack_off.py fetch
 run score_substack_off.py fetch calib
 run fetch_substack_engagement.py
 
-# ---- Paid scoring (steps 2.4 and 4.3) --------------------------------------------------------------------------
+# ---- Paid scoring (steps 2.4 and 4.2) --------------------------------------------------------------------------
 step "Paid Pangram API scoring"
 [ -f data/derived/ban_text_scoring_sample.parquet ] || run score_pangram_api.py select  # Choose posts once only.
 echo "Reddit:";   run score_pangram_api.py project
@@ -100,8 +99,7 @@ run score_pangram_api.py report
 run score_substack_off.py run
 
 # ---- After scoring ---------------------------------------------------------------------------------------------
-step "Comments on scored posts, and Substack reader results"
+step "Comments on scored posts"
 run fetch_ban_comments.py
-run analyze_substack_readers.py
 
 step "Done. Next: bash run_all.sh"
