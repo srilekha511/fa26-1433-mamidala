@@ -1,4 +1,9 @@
 import numpy as np
+import pytest
+
+# score_pangram needs the optional open-model packages (uv sync --extra open-model).
+for module in ("emoji", "torch", "transformers"):
+    pytest.importorskip(module)
 
 from score_pangram import clean_text, summarize
 

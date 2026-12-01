@@ -26,7 +26,9 @@ case "${1:-}" in
 esac
 
 step() { printf '\n==== %s\n' "$*"; }
-run() { echo "+ python3 code/$*"; python3 code/"$@"; }
+PYTHON=python3  # Python from `uv sync --locked` (.venv/), or python3 if installed another way.
+[ -x .venv/bin/python ] && PYTHON=.venv/bin/python
+run() { echo "+ $PYTHON code/$*"; "$PYTHON" code/"$@"; }
 
 # ---- Step 1: AIRules -----------------------------------------------------------------------------------------
 step "Step 1: AIRules data"

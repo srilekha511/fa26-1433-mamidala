@@ -1,0 +1,635 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[round]{natbib}
+\setcitestyle{aysep={}}
+\usepackage{graphicx, booktabs, amsmath, amssymb, array, tabularx, makecell, hyperref}
+
+% Compile from paper/; results stay in the existing output/ directory.
+% output/ is also searched so the same file compiles when it sits next to output/ (the Overleaf upload).
+\makeatletter\def\input@path{{../output/}{output/}}\makeatother
+\graphicspath{{../output/}{output/}}
+% \stat{name}: the number in name.txt
+\newcommand{\stat}[1]{\input{#1.txt}\unskip}
+% \fig{name}{caption}: name.pdf as a numbered figure
+\newcommand{\resultnote}[1]{%
+  \if\relax\detokenize{#1}\relax\else
+    \par\smallskip\begin{minipage}{0.8\textwidth}\small\raggedright
+    \textit{Notes.} #1\end{minipage}\fi}
+\newcommand{\fig}[3][]{\begin{figure}[htbp]\centering
+      \caption{#3}\label{fig:#2}\includegraphics[width=0.8\textwidth]{#2.pdf}
+      \resultnote{#1}\end{figure}}
+% \tbl{name}{caption}: name.tex as a numbered table
+\newcommand{\tbl}[3][]{\begin{table}[htbp]\centering
+      \caption{#3}\label{tbl:#2}\input{#2.tex}
+      \resultnote{#1}\end{table}}
+% Typed tables (prose, or Substack results with no analysis code yet) use the same layout by hand.
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{Voluntary and Mandatory AI Disclosure: Creator Labeling and Audience Engagement on Reddit and Substack}
+\author{Srilekha Mamidala}
+\date{20 November 2026}
+
+\begin{document}
+\maketitle
+
+% The draft has no abstract. Add one here if the submission needs it:
+% \begin{abstract}
+% \end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Within the EU AI Act, California AI Transparency Act and the content creation policies of YouTube and TikTok, various regulations exist that require labeling of AI generated content. However, in nearly all cases labeling falls on the content creators, the party that could suffer most from acknowledging AI generation. Due to watermarking being easily removable and AI detection tools missing content, labeling can only be effective if content creators self-label. To understand how likely content creators are to self-label and how this may change if labeling is mandatory, it is important to measure real world content creators and audiences, which has not been done.
+
+Economic theory suggests that we should expect full transparency but also suggests doubts about this scenario. The unraveling result \citep{grossman1981informational, milgrom1981good} discusses the scenario where 1) disclosure is free and verifiable and 2) quality is uncertain, but receivers know the underlying quality distribution, then individuals view non-disclosure worse than disclosure. Therefore all individuals will choose to disclose, apart from possibly those of the lowest quality, and there is no need for a mandate (the ``unraveling'' mechanism). In relation to AI, if people favor human-authored content and authors can produce this content, then they will wish to do so. People can then deduce that content is AI produced if an author does not disclose this. Furthermore, AI users do not benefit greatly from non-disclosure. However, there needs to be low disclosure costs and individuals must respond to non-disclosure. An AI label is closer to bad news for the creator: if readers like AI content less then labeling costs engagement. On the creator's side, an AI image that looks handmade gives the creator little reason to volunteer the AI label.
+
+Economic theory suggests that we should expect full transparency but also suggests doubts about this scenario. The key idea of \citet{grossman1981informational} and \citet{milgrom1981good} is that silence itself reveals information. If 1) disclosure is free and verifiable and 2) quality is uncertain, but receivers know the underlying quality distribution, then receivers treat a sender who stays silent as worse than one who discloses, so every sender discloses except possibly the worst (the ``unraveling result'') and a mandate is unnecessary. Applied to AI: if readers prefer human posts and creators can credibly show that they wrote a post themselves, then human creators have a reason to show it, readers can infer AI use from silence, and AI users gain little from withholding. However, this requires that proof is cheap and that readers act on silence. An AI label is bad news for the creator: if readers like AI content less, then labeling costs engagement, and a creator whose AI image looks handmade has little reason to volunteer it.
+
+This paper asks how much AI content creators leave unlabeled when labeling is voluntary, and how a label changes the way readers engage with that content. The first setting is Reddit: when communities require a visible AI label, do creators start labeling AI content they previously concealed, use less AI, or stop posting? The second setting investigated is Substack, where the author chooses whether readers can access the detector. Substack has an AI detector that can be scanned by any logged in reader from July 2026. However, authors can choose to turn detection off. Substack tests whether lower detection costs increase disclosure even without a mandate: do writers allow readers to scan their work for AI, and do readers penalize those who opt out of the scans? Detection theory suggests that since scanning the post provides evidence that it is human written, authors will be seen as using AI if they disallow scans.
+
+The results from Reddit show little impact on creators and are not consistent with unraveling: comparing the communities affected by the bans, there is 1) no drop in content when a ban comes into effect, and 2) for the \stat{text-bans} AI bans on text-based communities, there is little change in the amount of AI detected in content (\stat{ai-catchup-number} percentage points after controlling for catch-up; 95\% CI: \stat{ai-catchup-lo} to \stat{ai-catchup-hi}). Instead, there is a sudden growth in content followed by no further growth, likely because the rules are being implemented when the community is particularly active. For communities with an AI ban, only one of the \stat{flagged-post-banned} AI flagged posts was removed due to the ban. Overall, it appears that there is little risk for authors using AI.
+
+On Substack, authors behave as expected by theory but readers do not seem to be reacting: 24\% of authors turned detection off and these posts had a much higher proportion of AI (53\%) compared to scannable posts (15\%). On the reader side, posts from the same publication where the author has turned detection off or contains mainly AI content do not have any less engagement. None of the 8,912 comments across the posts highlighted that a post was AI written. Since authors using AI do not seem to be penalized for turning detection off, many authors still turn detection off.
+
+\subsection{Contributions and previous work on AI content disclosure}
+\label{sec:contributions}
+
+This paper makes three contributions surrounding whether creators disclose AI use when they do not have to, or what changes when they must.  First, it provides field evidence on how creators behave when faced with AI bans in communities. The unraveling prediction has been tested in the lab and in product markets, and disclosure usually falls short of full \citep{mathios2000impact}, often because receivers do not treat silence as suspicious enough \citep*{jin2021no, dranove2010quality}. Mandates can also change what firms produce and not just what consumers learn, as restaurant hygiene grade cards did \citep{jin2003effect}. Most of this work studied product quality, where the seller wants to disclose good news and withhold bad news. The closest case is from \citet{mathios2000impact}: before nutrition labels became mandatory, low fat salad dressings carried them and most higher fat ones did not. Once labels were required, sales of the highest fat dressings fell. Unlike other disclosure research which looks at disclosure that benefits the discloser, this paper studies a disclosure that is bad news for the discloser, enforced by a community rather than a regulator.
+
+The second area asks how audiences respond to AI labels. Survey experiments find that labeling headlines as AI generated lowers their perceived accuracy and people's willingness to share them, even when the headline is true or written by a human \citep{altay2024people}. These experiments measure stated sharing in a survey, not through behavior on a platform. They also measure the reader side only. If creators choose which posts to label, the labels readers see in the field are not a random sample of AI content.
+
+Third, this paper measures how much AI content exists. \citet{liang2024mapping} estimate a rising share of LLM-modified text in scientific papers, and \citet{lloyd2025ai} collect the rules of about 100,000 subreddits and find AI rules in about 4,250 of them, which is the dataset I use to find my study communities and controls. Neither of these papers ask whether the people producing AI content disclose it. This paper brings these ideas together: it measures voluntary disclosure of AI use in the field, and it estimates what changes when disclosure becomes mandatory.
+
+The rest of this paper is organized as follows: Section~\ref{sec:theory} describes a model to analyze why and when writers observe AI policies and develops five hypotheses. Section~\ref{sec:background} gives background policy and describes the AI policies adopted in the two settings (Reddit and Substack). Section~\ref{sec:reddit} explains the data and associated Reddit analysis, and Section~\ref{sec:substack} does so for Substack. Section~\ref{sec:results} then describes results and how they relate to each hypothesis. Finally, Section~\ref{sec:conclusion} provides conclusions.
+
+\section{Theory: When Will a Creator Comply with an AI Rule?}
+\label{sec:theory}
+
+The way creators respond to an AI rule depends on the consequences of breaking the rule. A ban relies on enforcement, as the AI posts need to be identified and removed by moderators or other actors. A detector relies on inference, since readers need to scan or form a belief. The models below assume that the creator is using AI and has a choice about what to do. The difference between the models is who can impose a penalty if the creator does not disclose.
+
+\subsection{A Ban Enforced by Moderators}
+\label{sec:ban-model}
+
+A ban will only impact the creator if there is a meaningful chance of being penalized. The creator receives value $v > 0$ from posting AI content, $v - k$ from posting non-AI content (where $k > 0$ is the cost of creating content) and 0 from not posting. If the creator breaks the ban, they have a $q$ chance of their post being removed. This costs them $c \geq 0$. To isolate enforcement, the model makes three simplifying assumptions: 1) AI and non-AI content give the creator the same gross value $v$ (the only difference between them is the cost $k$ of creating non-AI content), 2) $q$ and $c$ are known to the creator, and 3) readers do not value the two differently. Without considering the ban, readers receive a benefit of $(1-q)v - qc$. This would mean they ignore the ban if:
+\begin{gather*}
+  v - q(v + c) \geq \max(v - k, 0) \\
+  q \leq \min(k, v) / (v + c)
+\end{gather*}
+
+This gives three potential outcomes for the creator depending on how likely and costly enforcement is: 1) If there is weak enforcement ($q$ is low), ignoring the ban is the best option. This means no change in content or AI content. 2) If there is strong enforcement, creators will comply if it is cheap to create ($k < v$) or not. If they comply, there will be less AI content but no change in content. 3) If they do not comply there will be less content and less AI content. The model does not account for the potential of a ban increasing non-AI posting if human creators previously felt their posts would be assumed to be AI. These people may expect to be taken more seriously once AI is banned.
+
+\subsection{An Optional Detector}
+\label{sec:detector-model}
+
+If an optional detector is used and it classifies posts accurately, an unraveling equilibrium where everyone will disclose AI use occurs. With an inaccurate detector, human authors gain less from being scanned and full separation may not occur. The below model assumes the detector is accurate. However, the author can choose to turn detection off. If the reader scans they will know if it is AI, but if the reader cannot scan, they will form a belief $\mu_d$ that it is AI. Human authors want to be verifiable, so they do this by turning detection on since scanning separates them from the AI users. Readers know this and rationally believe that if detection is off the post is AI. This means $\mu_d = 1$. Therefore, since the author gains nothing from turning detection off, if turning it off takes any effort they will turn it on. Unraveling means few authors will turn detection off and those who do will be AI.
+
+This can be written in the same way as the ban: an author, who is either an AI user or human, receives value $v$ from a post minus a penalty $d \geq 0$ for each reader who believes it is AI. A share $s$ of readers scan a post with detection to learn whether it is AI. Readers who try to scan a post with detection off hold the belief $\mu_d$, while readers who do not scan hold the prior $\pi$, the share of authors using AI, whatever the setting. Turning detection off costs the author $e \geq 0$, and a human author may get a private benefit $h \geq 0$ from turning it off. The expected penalty from each choice is:
+\begin{align*}
+  &\text{AI author, detection on:} && d(s + (1 - s)\pi) \\
+  &\text{AI author, detection off:} && d(s\mu_d + (1 - s)\pi) + e \\
+  &\text{Human author, detection on:} && d(1 - s)\pi \\
+  &\text{Human author, detection off:} && d(s\mu_d + (1 - s)\pi) + e - h
+\end{align*}
+
+An AI author turns detection off if:
+\[
+  s \cdot d(1 - \mu_d) \geq e
+\]
+
+A human author turns detection off if:
+\[
+  h \geq s \cdot d \cdot \mu_d + e
+\]
+
+Readers' beliefs must match who turns detection off, so $\mu_d$ is the share of posts with detection off that are AI. If no human author has a reason to turn detection off ($h = 0$), only AI authors would, so $\mu_d = 1$. The gain to an AI author from turning detection off is then $s \cdot d(1 - 1) = 0$, and with any cost $e > 0$ they leave it on. This is the unraveling equilibrium.
+
+However, if readers do not use the information provided (i.e.\ few readers scan or do not discount the post if detection is off) then there will be no change, as there is no cost to authors using AI turning detection off. In the model this means $s \cdot d$ is close to 0, so both conditions depend only on $e$ and $h$ and not on what readers believe. Therefore, authors will turn detection off freely. Some human authors may turn detection off for reasons unrelated to AI (e.g.\ being principled about the detector), which means $h > 0$. This lowers $\mu_d$ below 1 and gives AI authors a gain of $s \cdot d(1 - \mu_d) > 0$ from turning detection off. Unraveling can therefore be common but will still be concentrated on AI.
+
+Making the scan results more visible raises $s$. This increases the gain to AI authors from turning detection off, $s \cdot d(1 - \mu_d)$, and the cost to human authors, $s \cdot d \cdot \mu_d$, so more AI authors and fewer human authors turn detection off. The penalty $d$ is imposed by readers and can be seen as lower engagement with posts that have detection turned off or are AI.
+
+\subsection{Testable implications}
+\label{sec:implications}
+
+Overall, the models give 5 predictions, given in Table~\ref{tbl:predictions}. First, if there is weak enforcement there will be no change in content or AI content. In addition, authors using AI will leave meaning there is less content where there was more AI content before. Secondly, if there is unraveling few authors will turn detection off and they will be AI posts. If scanning becomes more visible there will be more authors turning detection off. Finally, readers will discount AI and detection. On Reddit this means less engagement and pointing out AI posts.
+
+\begin{table}[htbp]\centering
+\caption{Model predictions and their associated tests}\label{tbl:predictions}
+\small
+\begin{tabularx}{\textwidth}{LLLl}
+\toprule
+Prediction & Test & Findings & Section \\
+\midrule
+\textbf{1 Weak enforcement.} No change in content or AI content. Detection is rarely turned off. & Content, AI content and removals per month. Banned and comparison communities. & Supported & \ref{sec:p1} \\
+\textbf{2 Exit.} Less content where there was more AI content. & Slowdown in content based on pre-ban AI content. & Not Supported & \ref{sec:p2} \\
+\textbf{3 Unraveling.} Few authors turn detection off. Posts where detection is off are AI. & Detection off in Substack. AI content in detection off and scannable. & Half Supported. Posts where detection is off are AI, but many authors turn detection off. & \ref{sec:p3} \\
+\textbf{4 Visibility.} More detection off if scanning becomes more visible. & Detection off before and after reader labels (14th October 2026). & Not Supported & \ref{sec:p4} \\
+\textbf{5 Discount.} Less engagement and pointing out AI and detection. & & Weak on Reddit. Not Supported on Substack. & \ref{sec:p5} \\
+\bottomrule
+\end{tabularx}
+\resultnote{Predictions 1 and 2 are based on the ban model (Section~\ref{sec:ban-model}). Predictions 3-5 are based on the disclosure model (Section~\ref{sec:detector-model}). Supported means the estimate supports the prediction. Not Supported means the estimates do not support the prediction. In several instances this is due to the wide confidence intervals.}
+\end{table}
+
+\section{Background: AI Labeling Rules on Reddit and Substack}
+\label{sec:background}
+
+This section summarizes the AI rules and relates them to models from Section~\ref{sec:theory}. Section~\ref{sec:rules} demonstrates that both governments and digital platforms are beginning to use labeling and detection. However, there has to be an enforcer of the rule, or users must carry out detection. On Reddit (Section~\ref{sec:reddit-works}), moderators produce and enforce AI bans that vary between different subreddits (ban model, Section~\ref{sec:ban-model}). On Substack, from July 2026 users can detect AI in articles, unless the author disables this function (optional detector model, Section~\ref{sec:detector-model}).
+
+\subsection{Platform and government AI-labeling rules}
+\label{sec:rules}
+
+Both governments and platforms are using a label and detection based approach to make AI content more transparent. From August 2026, the EU AI Act (Article 50) requires AI providers to include machine readable labeling on AI-generated content and those who use AI to create deepfakes or text to inform the public on issues of public interest must declare this. In California, from the same month (after an amendment in 2025 (AB 853)), SB 942 requires AI providers with more than 1 million monthly users to include invisible watermarks on images, videos, and audio created by their tools and provide a free detection tool. YouTube and TikTok both require creators to include labeling on realistic AI content when uploading. Similarly, Instagram also requires creators to label realistic AI videos and audio. However, these invisible watermarks can be removed and platforms cannot detect all AI content \citep{clegg2024labeling}. Therefore, this approach relies on creators declaring their content or detection by others.
+
+These rules vary based on who enforces hidden AI content, which is the difference between the two models in Section~\ref{sec:theory}. Platform policies such as those enforced by YouTube or TikTok require creators to be responsible and any detected content is labeled or penalized. This means compliance will depend on how likely they will be caught and any penalties that could be faced (Ban Model- \ref{sec:ban-model}). Detection tools such as those required in SB 942 make the audience responsible. Whether users will scan the text and penalise can therefore affect compliance (Optional Detector Model- \ref{sec:detector-model}). An example in practice of the first type is Community Bans on Reddit. An example of the second type is scanning on Substack.
+
+\subsection{How Reddit works}
+\label{sec:reddit-works}
+
+The rules for AI on Reddit are decided and created by moderators in each community and the cheap nature of AI content ends up being favored in the system. Reddit involves many different subreddits that are communities centred around a certain topic, such as r/AskHistory or r/DIY. Users can post content (usually an image, link, or text) and will receive upvotes/downvotes and comments from other users. The amount of upvotes minus downvotes on a post will determine how prominent they appear within the subreddit and on a user's front page. Each user will have a total of points (karma) based on the total scores from their posts and comments. This can be seen on their profile. Many subreddits will only allow users to post if their account has a certain amount of karma/age. Some users may try to farm karma by posting content that is cheap and will likely get upvoted. Since this can be done more easily with AI content, moderators began creating rules around it.
+
+Both parameters of the ban model are dictated by the moderators: the cost of getting caught ($c$) is a result of the moderators ability to ban users and remove posts, while the probability of getting caught ($q$) is a result of their attentiveness. Moderators are able to remove posts, lock comments sections and ban users from their subreddit. However, moderators would need to identify AI content themselves, or have it reported by readers. Text is harder to identify than images so $q$ may be low in text-based communities, giving us the weak enforcement scenario in Prediction 1.
+
+An AI flair is a visible indicator that a post is AI and is a selected flair from a list of options given by the moderators. The flair is short, with labels such as ``Fan Art'' or ``AI Art''. It is displayed beside the title of the post and can be used to filter the subreddit. Some communities that allow AI images require an AI flair to be used. There were not enough communities that made the AI flair a requirement on a specific date to be analyzed, so this will be shown in Appendix~\ref{app:flair}.
+
+\subsection{How Reddit communities label AI content}
+\label{sec:reddit-label}
+
+An AI ban is a community policy which requires removing content generated by AI, commonly used in text based communities to prevent users posting AI generated text such as comments and posts using tools like ChatGPT. Since 2023 many subreddits have implemented AI bans: AIRules dataset contains the rules of over 300,000 subreddits in July 2023 and again in November 2024 \citep{lloyd2025ai}. While the majority of bans relate to images (e.g.\ no AI art), there is a large variety of content banned (Table~\ref{tbl:rule-scope}). Some are banning all AI content: for example r/DIY has a ban on AI posts, comments, images, guides and bots. Other communities are banning only text based content such as r/BetaReaders, which bans AI in writing and critiques. Some rules mention AI but are not banning AI content, such as r/chemistry which bans posts about how bad AI is at chemistry.
+
+\begin{table}[htbp]\centering
+\caption{What the rule covers}\label{tbl:rule-scope}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}lL}
+\toprule
+What the rule covers & Subreddits & Example \\
+\midrule
+All AI content & \stat{rule-all} & r/DIY: posts, comments, images, guides and bots \\
+AI text posts & \stat{rule-text} & r/BetaReaders: submitted writing and critiques \\
+AI images only & \stat{rule-image} & r/artbusiness: AI-derived images; discussion of AI allowed \\
+AI comments or answers only & \stat{rule-comments} & r/truenas: AI answers to questions \\
+Not a ban of AI content & \stat{rule-not-ban} & r/chemistry: posts complaining that AI is bad at chemistry \\
+Ambiguous or partial & \stat{rule-unclear} & r/cookingforbeginners: says AI is unsuitable but not what is removed \\
+Total & \stat{rule-n} & \\
+\bottomrule
+\end{tabularx}
+\resultnote{Rule text is from the AIRules November 2024 crawl \citep{lloyd2025ai} for the \stat{rule-n} banned text subreddits that pass the text screen in Section~\ref{sec:reddit-data}. Each rule was read and classified by what it says will be removed. The examples paraphrase the rule text.}
+\end{table}
+
+Text communities provide a testbed for the weak enforcement case, due to difficulty enforcing bans and lack of labeling. Since moderators will not know if a text post has been written using an AI, the enforcement has to be done using style or reports. There is no self labeling in text communities either: a random sample of 200 posts from each text subreddit with an AI rule yielded almost no disclosure phrases. The text analysis (Section~\ref{sec:reddit}) investigates whether banning causes a change in the amount of detectable AI text.
+
+\subsection{Substack's AI scan}
+\label{sec:substack-scan}
+
+Substack has an AI detection feature that allows users to determine if any given post was written by AI, making it the optional detection tool (\ref{sec:detector-model}). Substack is a newsletter platform, allowing writers to publish posts to their subscribers. Many of these subscribers will pay for the newsletter, and users can like, comment and restack posts. On July 21st, 2026 Substack introduced an AI detection tool using Pangram (the same classifier this paper uses). This detection tool can be used by logged in users to determine how much of a post (100+ words) published on or after July 21st was written by AI. The results are only visible to the user running the detection. Authors can choose to disable the detection feature for each post. If this is done then when a user attempts to run the detection they will see ``An AI detection result is not available for this content''. Authors can also add a note titled ``How I make this'' to explain their process, which is visible to users whether detection is enabled or not.
+
+The scan modifies two variables in the model: 1) readers now know whether a post is from an AI, meaning $s$ will increase (proportion of readers who scan), and 2) authors are given an option to disable detection. If they disable it, readers can infer from this that they have something to hide (variable $\mu_d$). Unraveling predicts very few authors will disable detection. Those that do will be using AI (Prediction 3). However, on October 14th, 2026 Substack started showing detection labels on posts to readers (Substack 2026). This means more people will see the results of the scan, so $s$ will increase. This should cause more AI authors to disable detection (Prediction 4).
+
+\section{Reddit: Data and Methods}
+\label{sec:reddit}
+
+\subsection{Data: Reddit Communities and AI Bans}
+\label{sec:reddit-data}
+
+\subsubsection{Sample and AI Rule}
+\label{sec:reddit-sample}
+
+A subreddit (community with in Reddit) is said to have a ban if they did not have any mention of AI in July 2023 rules, but had a rule created after this month banning AI content (e.g.\ ``No AI art'', ``AI-generated content is not allowed'', ``posts made with ChatGPT will be removed'') in November 2024. The AIRules dataset includes information on when these rules were created, meaning I can identify when the bans occurred to the exact day. This matched the manually coded data of when the bans occurred based on moderator announcements and archived rule pages in 4 instances (in 3 of these instances, it was within a week). If a rule existed before July 2023 and a ban was written into it, then I used the July 2023 timestamp. This means the date cannot be identified, and \stat{sample-drop-undated} subreddits were excluded due to this.
+
+Overall, there were \stat{sample-active-bans} bans between 2023 and 2024 (Table~\ref{tbl:sample-formation}). From \stat{sample-candidates} subreddits with at least 1,000 subscribers in November 2024 with ban phrases or an AI rule in July 2023, \stat{sample-dated-bans} subreddits had a datable ban. Of these, \stat{sample-active-bans} subreddits had at least 30 posts per month in the 12 months prior. Bans were evenly spread with \stat{ban-n-2023} in 2023 and \stat{ban-n-2024} in 2024. The top topics were entertainment, art, hobbies, music and games. \stat{ban-n-content} of the \stat{ban-n} were content sharing communities.
+
+\begin{table}[htbp]\centering
+\caption{How the Reddit sample was formed}\label{tbl:sample-formation}
+\begin{tabularx}{0.85\textwidth}{Ll}
+\toprule
+Step & Subreddits \\
+\midrule
+At least 1,000 subscribers in both crawls. Ban phrases or AI rule in November 2024. & \stat{sample-candidates} \\
+Excluded: AI rule in July 2023. & \stat{sample-drop-ai-rule-2023} \\
+Excluded: Ban written into rule created before July 2023 (cannot date) & \stat{sample-drop-undated} \\
+Datable bans between July 2023 and November 2024. & \stat{sample-dated-bans} \\
+At least 30 posts per month in previous year. & \stat{sample-active-bans} \\
+Of these: Text subreddits with text comparison subreddit (Section~\ref{sec:reddit-data}). & \stat{text-bans} \\
+\bottomrule
+\end{tabularx}
+\resultnote{Subreddits and rules are from the AIRules crawl in July 2023 and November 2024 \citep{lloyd2025ai}. Posts per month was calculated as the median of the 12 monthly values prior to the ban month. The \stat{ban-n} bans are the sample used in Sections~\ref{sec:p1}-\ref{sec:p2}. The \stat{text-bans} text bans are used in Sections~\ref{sec:p1} and~\ref{sec:p5}.}
+\end{table}
+
+\subsubsection{Comparison Groups}
+\label{sec:reddit-comparison}
+
+Comparison communities are subreddits with no AI rule in either AIRules crawl: for each ban, two subreddits were chosen with the same topic in the AIRules dataset and closest number of subscribers in July 2023 (no replacement), giving a total of \stat{ban-comparison-drawn} subreddits. Of these, \stat{ban-comparison-n} met the minimum activity criteria (at least 30 posts per month in the 12 months prior to at least one ban). These subreddits were also similar in size to the banned subreddits (Table~\ref{tbl:ban-sample-sizes}). However, since banned subreddits had faster growth prior to the ban (Section~\ref{sec:p1}), 3 subreddits were chosen for each ban with the closest level and trend in log posts between months 12-7 prior.
+
+\tbl[Comparison subreddits are those with the closest size and topic (2 per ban; Same topic in the AIRules dataset. Closest number of subscribers in July 2023). Met minimum activity criteria (30 posts per month) for banned subreddits are the median month in the 12 months prior to the ban. Posts per month for comparison subreddits are the median month in 2023. IQR = Inter-Quartile Range.]{ban-sample-sizes}{Banned and Comparison Subreddits}
+
+\subsubsection{Measuring AI Content}
+\label{sec:reddit-ai}
+
+A random sample of text posts is scored using Pangram (Emi and Spero 2024, Glickenhaus et al. 2026), a commercially available AI text classifier.
+
+Because Pangram only scores text, AI analysis was restricted to subreddits where at least a quarter of the last 100 posts before July 2023 are text posts of over 50 words. This prevents outcome selection as only posts from before the ban in the sample are included in the screening. The sample contains \stat{text-screen-banned} banned subreddits from the \stat{sample-dated-bans} total. Of these, \stat{text-bans} have at least one comparison subreddit that also passes the criteria and are largely learning, technology, support and writing communities.
+
+Scoring every post would be too costly, so a random subset of text posts is scored in each subreddit and window. For each subreddit, a random selection of days is used in each of three time frames; March-August 2022 (pre ChatGPT launch), 6 months before the month of the ban, and 6 months after. All text posts (or 25 randomly selected ones if there are more than that) on these days are saved. Up to 60 text posts are then randomly selected for scoring within each subreddit for each of the ban time-frames and 15 are selected for the 2022 time-frame. The probability that a particular text post in a particular time-frame and subreddit will be scored is $(10 / \text{number of days in the time-frame}) \times \min(1, 25 / \text{number of text posts on that day}) \times \min(1, 60 / \text{number of text posts saved in the time frame})$. Scored posts are randomly selected and weighted to represent all text posts in the window, ultimately producing \stat{text-posts} posts in \stat{text-subreddits} subreddits (\stat{text-subreddits-banned} banned, \stat{text-subreddits-comparison} comparison). The median length of posts was approximately \stat{text-median-words} words.
+
+If the overall label from Pangram is AI, the post is considered to have been created with AI. Throughout this analysis the model pangram-4.1 is used. Posts with a label of Mixed (some human written and some AI written or assisted text) are considered not to be AI. None of the \stat{text-baseline-posts} posts from 2022 were labeled as AI, meaning the false positive rate is $<$ \stat{text-false-positive-bound} (95\% upper bound). As the AI text in this case has not been edited sufficiently to appear human, this measures the proportion of detectable AI text.
+
+Since the ban criteria can be identified from its text, all \stat{rule-n} criteria were read to understand what they covered. \stat{rule-all} banned all AI content, \stat{rule-text} banned AI text posts, \stat{rule-image} banned only AI image posts, \stat{rule-comments} banned only AI comments or answers and \stat{rule-not-ban} were not bans of AI content (e.g.\ r/chemistry banned posts that complained AI was not good at chemistry). \stat{rule-unclear} had ambiguous or partial criteria (Table~\ref{tbl:rule-scope}). The results on the bans that contained text posts in the criteria are shown in Section~\ref{sec:p1}.
+
+\subsubsection{Outcomes}
+\label{sec:reddit-outcomes}
+
+The Reddit analysis uses three types of outcomes: content, enforcement and readers. Content was measured as the number of posts per month between 2022 and 2025, obtained from Arctic Shift, an archive of Reddit posts and comments (Heitmann, 2026). Pre-calculated monthly values matched the aggregated values to within 1 post in a random sample of 8 subreddits. AI content is whether a scored post is labeled as AI (Section~\ref{sec:reddit-ai}).
+
+Enforcement is whether a scored post was removed. A post counts as removed if the archive records it as removed by a moderator, AutoModerator or Reddit, or deleted, at the time the archive captured it.
+
+There are three reader outcomes for each scored post. For these, every comment on each scored post was collected (\stat{readers-posts-with-comments} scored posts had comments). First, the score of the post was calculated from the second capture, meaning the score was 1-3 days old. This was to ensure comparable scores, and there were \stat{readers-score-posts} posts with snapshots of this age. Second, the number of comments on the post was calculated from the first week, and the author and AutoModerator were excluded. Third, ``called out'' was calculated by checking if any of these comments stated that the post was AI generated, done using text matching. All matches were read: of the \stat{readers-callout-matches} matches, \stat{readers-callout-confirmed} stated that the post was AI generated, however in the remaining \stat{readers-callout-rejected} comments, other commenters were accused of AI generation or general discussion of AI.
+
+\subsubsection{Summary Statistics}
+\label{sec:reddit-summary}
+
+Table~\ref{tbl:reddit-summary} describes the \stat{text-posts} scored Reddit text posts. Banned and comparison subreddits post similar text: the median post is about \stat{text-median-words} words in both, and most posts receive at least one comment. Few posts are labeled as AI (\stat{readers-labeled-after-pct} of posts after ChatGPT), and few are removed by moderators (\stat{readers-removed-pct}). Readers almost never call a post AI (\stat{readers-callout-posts} posts in total).
+
+\tbl[Posts are text posts of 50+ words from the \stat{text-bans} text bans and their text comparison subreddits (Section~\ref{sec:reddit-data}). Shares are unweighted shares of scored posts. labeled AI and Mixed use Pangram's overall label (pangram-4.1); labeled AI excludes the 2022 window, where no post was labeled AI. Removed means the archive records the post as removed by a moderator. Score (upvotes - downvotes) is reported for the \stat{readers-score-posts-all} posts whose score was recorded 1-3 days after posting. Comments exclude the post's author and AutoModerator. IQR = Inter-Quartile Range.]{reddit-summary}{Summary statistics for the Reddit text sample}
+
+\subsection{Methods}
+\label{sec:reddit-methods}
+
+\subsubsection{A Stacked Comparison Around Each Ban}
+\label{sec:stacked}
+
+The change in banned subreddits around the date of the ban is compared to the change in comparison subreddits in a stacked design \citep{cengiz2019effect}. For each ban ($j$), a stack was created containing both the banned and comparison subreddits. Data was analyzed for 12 months either side of the ban month ($E_j$). Since pre-ban, the banned subreddits were already performing at a higher rate of growth relative to comparison subreddits (Section~\ref{sec:p1}), so the primary model used to analyse posting behaviour is a broken trend model, enabling each banned subreddit to have its own linear pre-ban trend:
+\begin{equation}
+  \log(1 + \text{posts}_{sjt}) = \text{Banned}_{sj}\bigl(\delta_1(t - E_j) + \delta_2\text{Post}_{jt} + \delta_3\text{Post}_{jt}(t - E_j)\bigr) + \alpha_{sj} + \gamma_{jt} + \varepsilon_{sjt}
+  \label{eq:trend-break}
+\end{equation}
+where $s$ is the subreddit, $j$ is the stack, $t$ is the calendar month, $\text{Banned}_{sj} = 1$ if the subreddit $s$ bans AI in the stack $j$, and $\text{Post}_{jt}$ is 1 in the months after the ban. The banned subreddits have a linear trend relative to the comparison subreddits ($\delta_1$). $\delta_2$ and $\delta_3$ are the variables of interest. $\delta_2$ captures the jump in log posts at the ban relative to the pre-ban trend, and $\delta_3$ captures the change in monthly growth after the ban relative to the pre-ban trend.
+
+I include subreddit stack ($\alpha_{sj}$) fixed effects to capture long run subreddit size differences. Stack month ($\gamma_{jt}$) fixed effects are also included to capture factors common to all subreddits in a stack at a particular month (for example, general Reddit expansion). By using a stack, I can compare banned and non-banned AI subreddits, avoiding problems that arise when using two-way fixed effects with different timings \citep{roth2023trending}. Standard errors are clustered at the subreddit level as comparison subreddits can be in several stacks. Coefficients ($\beta_k$) are presented as the mean difference in the 6 months following a ban and the 6 months prior to a ban.
+
+To show the pre-ban trends that motivate this model, a stacked event study is also fitted on the same stacks:
+\begin{equation}
+  \log(1 + \text{posts}_{sjt}) = \sum_{k \neq -1} \beta_k \text{Banned}_{sj}\mathbf{1}[t - E_j = k] + \alpha_{sj} + \gamma_{jt} + \varepsilon_{sjt}
+  \label{eq:event-study}
+\end{equation}
+
+The $\beta_k$ show how much the banned subreddit differs from comparison subreddits in terms of posting behavior $k$ months away from the ban date relative to the month before. The $\beta_k$ are summarized by reporting the average change in the 6 months after the ban relative to the 6 months before (the difference in differences rows of Table~\ref{tbl:ban-posts}). Months with no posts are rare (\stat{ban-zero-months} of \stat{ban-stack-months} subreddit-stack-months, \stat{ban-zero-months-pct}; \stat{ban-zero-months-banned} of them in banned subreddits), so the arbitrary 1 added before taking logs affects few observations, and coefficients can be read as approximate percentage changes in posts.
+
+For the proportion of AI text, the following model is fitted:
+\begin{equation}
+  \text{AI}_{psjw} = \beta\,\text{Banned}_{sj}\mathbf{1}[w = \text{post}] + \alpha_{sj} + \gamma_{jw} + \varepsilon_{psjw}
+  \label{eq:ai-share}
+\end{equation}
+where $p$ is the post, $w$ is the window (before/after ban) and $\text{AI}_{psjw} = 1$ if the post was flagged by Pangram. The $\beta$ is the variable of interest and shows the change in the probability of posts being flagged as AI in the banned subreddit relative to comparison subreddits in percentage points. $\alpha_{sj}$ are subreddit-stack fixed effects and $\gamma_{jw}$ are stack-window fixed effects. Least squares were used to fit the model with standard errors clustered by subreddit. No posts from 2022 were included as this measures the false positive rate.
+
+\subsubsection{Reddit: Identifying Assumptions}
+\label{sec:assumptions}
+
+Each model compares banned and comparison subreddits within the same stack, so the impact of banning is analyzed under an assumption of how these banned subreddits would have evolved had there been no ban. Post and AI proportion models use different data, and so the relevant assumptions are analysed separately.
+
+\textbf{Posts:} The event study assumes that had there been no ban, the evolution of the log of posts in a banned and comparison subreddits is identical. However, the pre-ban data does not support this. Moderators can impose bans as a reaction to increased levels of posts. Banned subreddits show greater growth in posts than comparable subreddits (Section~\ref{sec:p1}). Therefore, the model assumes that had there been no ban, the evolution of the log of posts in a banned and comparison subreddits would have followed the linear trend that the banned subreddit followed in the 12 months pre-ban ($\delta_1$). This assumption does not hold if the ban was imposed by moderators as a reaction to a peak in posts, which would otherwise have begun to tail off. Here, $\delta_3$ provides a more negative estimate of the impact of the ban than is accurate. The real impact must therefore be between $\delta_3$ and 0. To verify this, in addition to comparing banned and comparison subreddits, banned subreddits are also compared to comparison subreddits that are comparable in terms of pre-ban growth (Section~\ref{sec:reddit-comparison}).
+
+\textbf{AI content:} Since only one pre-ban window exists for the AI proportion model (the 2022 window reflects the false positive rate), pre-ban trends cannot be analyzed. I assume that, had there not been a ban, the change in the proportion of posts identified as AI content for both banned and comparison subreddits would have been equal in the time period between the pre and post windows. However, catch-up can interfere with this: within text subreddits that were banned, the proportion of AI posts was lower initially (Section~\ref{sec:p1}). Subreddits with few AI posts may catch up as AI usage becomes more common. This will bias $\beta$ upwards. An interaction term is therefore included between a subreddit's pre-ban proportion of AI content and the post period. To prevent regression to the mean, pre-ban posts were randomly split into two groups. The proportion of AI content was based upon one group of pre ban posts. The other group (and post ban posts) were used to estimate:
+\begin{equation}
+  \text{AI}_{psjw} = \beta\,\text{Banned}_{sj}\mathbf{1}[w = \text{post}] + \lambda\,\text{AI}^0_{sj}\mathbf{1}[w = \text{post}] + \alpha_{sj} + \gamma_{jw} + \varepsilon_{psjw}
+  \label{eq:catch-up}
+\end{equation}
+
+$\text{AI}^0_{sj}$ is the proportion of AI posts in the held out set of pre ban posts for subreddit $s$ in stack $j$. $\lambda$ captures catch up. $\beta$ captures the change at the ban, adjusting for catch up. This model now assumes that, had there been no ban, subreddits with the same pre-ban proportion of AI posts would have evolved in an identical manner whether they were banned or comparison subreddits.
+
+Furthermore, individuals may evade AI detection by modifying their posts, which consequently reduces the proportion of identified AI posts. This causes bias in favor of those who comply. Therefore, the null finding is more informative. Also, during this period, the method of archiving posts was altered. Before about mid-2023, Arctic Shift archived posts several weeks after they were posted, by which point the majority of posts had already been deleted. From August 2023, however, posts were archived almost instantly. Therefore, for those bans where the pre-ban period is prior to August 2023, the pre and post ban periods were archived using differing methodologies. To confirm this, the AI proportion findings are also given for the \stat{ai-live-bans} bans where the pre-ban period begins on or after August 1st, 2023 (Table~\ref{tbl:ai-share}).
+
+\subsubsection{Exit, Removals and Readers}
+\label{sec:exit-methods}
+
+To test prediction 2, the interaction terms between the ban-break terms and the proportion of AI posts before the ban in each ban were included. If creators of AI posts are avoiding the ban by leaving, there should be a larger decrease in number of AI posts in those with higher AI proportions before the ban:
+\begin{multline}
+  \log(1 + \text{posts}_{sjt}) = \text{Banned}_{sj}\bigl(\delta_1(t - E_j) + \delta_2\text{Post}_{jt} + \delta_3\text{Post}_{jt}(t - E_j)\bigr) \\
+  + \text{Banned}_{sj}\text{AI}^0_j\bigl(\varphi_1(t - E_j) + \varphi_2\text{Post}_{jt} + \varphi_3\text{Post}_{jt}(t - E_j)\bigr) + \alpha_{sj} + \gamma_{jt} + \varepsilon_{sjt}
+  \label{eq:exit}
+\end{multline}
+
+$\text{AI}^0_j$ represents the proportion of AI posts in the banned subreddit before the ban (in percentage points relative to the mean across bans) in stack $j$. The remaining terms are the same as those in the trend break model (Section~\ref{sec:stacked}). The parameters of interest are $\varphi_2$ and $\varphi_3$. I predict $\varphi_3 < 0$: there should be a larger decrease in the number of AI posts for subreddits with a higher proportion of AI posts.
+
+Enforcement was assessed by looking at the difference in the rate of posts being deleted between flagged and non-flagged posts. To assess whether enforcement increased following the ban, the AI proportion model was refitted, with the response variable being whether or not a post had been deleted. Again, there are too few flagged posts to fit this model to just flagged posts. Therefore, the number of flagged posts that were deleted is given. Only deletions prior to the post being archived are stored in the archive, so these deletion rates represent a lower bound. This will only lead to under-estimation of enforcement if more deletions are missed in the banned subreddits than in comparison subreddits following the ban. This would occur if moderators delay deleting posts in response to the ban.
+
+The following model was fitted for the reader outcomes:
+\begin{equation}
+  y_{psjw} = \theta\,\text{AI}_{psjw} + \alpha_{sjw} + \varepsilon_{psjw}
+  \label{eq:readers}
+\end{equation}
+where $y$ is the reader outcome, and $\alpha_{sjw}$ are fixed effects for each subreddit-stack-window combination. The parameters of interest are $\theta$, and represent the change in outcome between flagged posts and other posts in the same subreddit/window. A second model including interactions between AI, Banned and Post was also considered:
+\begin{multline}
+  y_{psjw} = \theta_1\text{AI}_{psjw} + \theta_2\text{AI}_{psjw}\mathbf{1}[w = \text{post}] + \theta_3\text{AI}_{psjw}\text{Banned}_{sj} \\
+  + \theta_4\text{AI}_{psjw}\text{Banned}_{sj}\mathbf{1}[w = \text{post}] + \alpha_{sjw} + \varepsilon_{psjw}
+  \label{eq:readers-ban}
+\end{multline}
+
+$\text{Banned}_{sj}$ and $\mathbf{1}[w = \text{post}]$ are controlled for in the fixed effects. The final term ($\theta_4$) shows the change in penalty to readers for using AI at the time of the ban. Standard errors are clustered at the subreddit level.
+
+If readers penalize AI posts ($d > 0$ in Section~\ref{sec:detector-model}), flagged posts should receive a lower score and fewer comments than other posts, and be called out more often, so $\theta < 0$ for score and comments and $\theta > 0$ for call-outs. The subreddit-stack-window fixed effects ensure that posts are comparable by only comparing flagged posts with non-flagged posts within the same community during the same 6-month period. Therefore, the community's size, focus, and level of engagement is fixed. Variation between communities in the volume of AI posts does not affect $\theta$. If a ban causes readers to pay more attention to AI, then there should be an increased penalty for AI posts in the banned subreddits ($\theta_4 < 0$ for score and comments). However, these estimates are descriptive. Highlighted posts may also differ from non-highlighted posts in other aspects that readers also take into account (for example, subject, effort, and author's post history). $\theta$ reflects the overall effect that users attribute to these differences. A near-zero value indicates that readers do not strongly penalize the AI posts that are posted.
+
+\section{Substack: Data and Methods}
+\label{sec:substack}
+
+\subsection{Data: Substack Publications and Detection Status}
+\label{sec:substack-data}
+
+\subsubsection{Sample and AI Rule}
+\label{sec:substack-sample}
+
+No information on the detection status is included in the public Substack data, so a sample of posts from 6 categories (Technology, U.S. Politics, Finance, Culture, Health \& Wellness and Fiction) was manually analyzed. From each category, 11 posts were taken and a random sample was used within each category page to ensure there was no over sampling of authors discussing detection. Free newsletters of over 100 words were taken from the following windows: July 21st to August, September and October 2026. From each publication 2 samples were taken with the next post in a random sample order giving a total of 313 posts. Some publications will only have one free post in each window. Information on whether the post could be detected, the 3 detection percentages if possible and whether there was a note added by the author were recorded.
+
+A post is considered to have detection turned off if it cannot be detected. The detection status was recorded for the date the post was checked (November 8th to 12th). 6 posts from the 79 couldn't be detected, 3 needed a premium subscription, one was too short, one was published on the day detection started and one could not be detected for ``unknown reasons''. These were excluded, leaving 307 posts from 64 publications. Of these 73 had detection turned off (See Table~\ref{tbl:substack-sample}).
+
+\begin{table}[htbp]\centering
+\caption{Sample of posts from Substack}\label{tbl:substack-sample}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+Category & Publications & Posts & \makecell{Detection\\Off} & \makecell{Publications\\ever Off} & Note & \makecell{Posts\\$\geq$50\% AI} & \makecell{Posts\\detection Off} \\
+\midrule
+Culture & 10 & 48 & 33\% & 5 & 0 & 25\% & 92\% \\
+Fiction & 10 & 48 & 42\% & 6 & 2 & 12\% & 100\% \\
+Finance & 11 & 47 & 11\% & 2 & 1 & 43\% & 20\% \\
+Health \& Wellness & 11 & 60 & 25\% & 3 & 4 & 38\% & 65\% \\
+Technology & 11 & 51 & 12\% & 1 & 1 & 12\% & 0\% \\
+U.S. Politics & 11 & 53 & 21\% & 2 & 0 & 8\% & 100\% \\
+All & 64 & 307 & 24\% & 19 & 8 & 23\% & 56\% \\
+\bottomrule
+\end{tabular}
+\resultnote{Posts were taken between November 8th and 12th 2026. 6 posts could not be detected. Detection Off means no detection could be performed and there was no reason provided. Note means at least 1 post in the sample had a `How I make this' note. Posts $\geq$50\% AI were scored using the detection from the reader for posts that could be detected and the API score for posts that could not be detected. Posts detection Off means the proportion of posts in the sample that could not be detected.}
+\end{table}
+
+\subsubsection{Comparison Groups}
+\label{sec:substack-comparison}
+
+There is no untreated comparison group on Substack, since every author had the option to turn detection off from the same day, so comparisons are made within the sample. Posts with detection off (73) are compared to scannable posts (234). Across publications, the 9 publications with detection off on every sampled post are compared to the 45 that never turned it off. Within publications, the 10 publications that switched let posts with detection off be compared to scannable posts by the same author. For the posts with labels, the 44 publications with posts both before and after October 14th 2026 are compared with themselves (Section~\ref{sec:substack-methods}).
+
+\subsubsection{Measuring AI Content}
+\label{sec:substack-ai}
+
+Each post is assigned a score by Substack, and readers can view this within the Substack reader (the ``reader scan''), which uses Pangram. The posts with detection turned off have no reader scan, and were scored using the API and are very similar to the detection performed on the reader. The text from all 73 posts were scored using the same model as Reddit (pangram-4.1). To ensure that I am measuring the same detection methodology, the posts that can be detected were also scored. 28 posts from publications that switched between on/off were scored and 40 randomly selected posts from publications that never turned detection off, producing a correlation of 0.95. On average, the API scores 2.3 points higher. 97\% of posts were scored the same way in both methods (above/below 50\% AI). For posts that can be detected, I use the detection from the reader, and for posts that cannot be detected I use the API. All comparisons will be made using the API.
+
+\subsubsection{Outcomes}
+\label{sec:substack-outcomes}
+
+The outcome from readers was calculated from the number of likes, comments and restacks (reshare) from the post, taken on November 13th. Comments were available for 215 of the 219 posts with comments with a total of 8912 available comments, the rest being comments behind a premium wall.
+
+\subsubsection{Summary Statistics}
+\label{sec:substack-summary}
+
+Table~\ref{tbl:substack-summary} describes the 307 Substack posts. Posts are long (median of about 1,000 words) and engagement is highly skewed: the mean post has 366 likes but the median has 78. Posts with detection turned off score much higher on AI (53\% on average against 15\% for scannable posts) and receive fewer likes at the median, but more comments.
+
+\begin{table}[htbp]\centering
+\caption{Summary statistics for the Substack sample}\label{tbl:substack-summary}
+\small
+\begin{tabular}{llll}
+\toprule
+ & Detection On & Detection Off & All \\
+\midrule
+Publications & 55 & 19 & 64 \\
+Posts & 234 & 73 & 307 \\
+Words (Median (IQR)) & 997 (552-1,647) & 1,131 (674-1,526) & 1,033 (557-1,606) \\
+AI proportion of text (Mean (SD)) & 15\% (28) & 53\% (42) & 24\% (36) \\
+Posts $\geq$50\% AI & 31 (13\%) & 40 (55\%) & 71 (23\%) \\
+Posts with a `How I make this' note & 23 (10\%) & 10 (14\%) & 33 (11\%) \\
+Likes (Median (IQR)) & 82 (39-173) & 33 (10-408) & 78 (23-198) \\
+Comments (Median (IQR)) & 3 (0-14) & 6 (1-22) & 3 (0-14) \\
+Restacks (Median (IQR)) & 3 (1-13) & 3 (1-81) & 3 (1-16) \\
+Days since posting at collection (Median) & 51 & 54 & 53 \\
+Posts called out as AI by a commenter & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\resultnote{Posts are free posts of 100+ words from 6 Substack categories published July 21st to October 31st 2026, excluding the 6 posts that could not be scanned for a stated reason (Section~\ref{sec:substack-sample}). Publications do not sum to 64 as 10 publications had posts with detection on and off. AI proportion uses the reader scan for posts with detection on and Pangram's API (pangram-4.1) for posts with detection off. Likes, comments and restacks were collected on November 13th 2026. IQR = Inter-Quartile Range.}
+\end{table}
+
+\subsection{Methods: Descriptive Comparisons of Who Turns Detection Off}
+\label{sec:substack-methods}
+
+All Substack analyses were descriptive: since authors had the ability of turning detection off simultaneously, there was no control group. Each analysis was conducted to investigate each prediction of disclosure. Confidence intervals and tests were calculated across all posts within a publication as posts within a publication will be written by the same author.
+
+For withholding, the proportion of posts with detection switched off was calculated overall, within categories and within windows. Confidence intervals were calculated using resampling. Two analyses investigate whether writers withheld AI posts. First, the average proportion of AI posts across all posts within publications with all detection switched off in the sample, compared to those with detection never switched off. A permutation test was conducted. Second, within each publication that switched detection, the proportion of posts with detection switched off compared to those with detection on was investigated. The p-value comes from a sign-flip test. If there was no relationship between detection and AI usage, then for each article it is just as likely that the difference will be positive or negative. The sign of each difference is flipped at random many times, and the p-value is the share of draws whose average difference is at least as large in absolute value as the observed one.
+
+The proportion of posts with detection switched off was calculated before and after October 14th, 2026 in each publication. This was then averaged across the 44 publications which had posts on both sides (Prediction 4).
+
+As detection was switched off by authors, this analysis is descriptive. The response of readers was modelled by regressing log likes, comments and restacks on detection switched off and 50\%+ AI score (Prediction 5):
+\begin{equation}
+  \log(1 + y_{pj}) = \beta_1\text{Off}_{pj} + \beta_2\text{AI50}_{pj} + \gamma_1\log(\text{age}_{pj}) + \gamma_2\log(\text{words}_{pj}) + \alpha_j + \varepsilon_{pj}
+  \label{eq:substack-engagement}
+\end{equation}
+where $y_{pj}$ is the number of likes, comments or restacks for post $p$ in publication $j$. $\text{Off}_{pj} = 1$ if detection was switched off in post $p$, and $\text{AI50}_{pj} = 1$ if post $p$ has a score of 50\% or more AI. The variables of interest are $\beta_1$ and $\beta_2$. Fixed effects for publication were included. Therefore, the coefficient for detection switched off compares posts from within the 10 publications that switched. Fixed effects for log age and length of post were included. Standard errors were clustered at the publication level. Comments were searched for using the same pattern as in Reddit.
+
+If readers penalize AI posts or posts that cannot be scanned ($d > 0$ in Section~\ref{sec:detector-model}), those posts should receive less engagement than comparable posts. Three factors allow comparison between posts. First, publication fixed effects ($\alpha_j$) control for differences in audience size, number of subscribers and average post quality for each publication. There is considerable variation in these factors between publications (Table~\ref{tbl:substack-summary}). Therefore, the detection off and 50\%+ AI coefficients only relate to posts within the 10 publications that turned detection off and within publications which have both predominantly AI and non-AI posts. Second, log age is included to control for increasing engagement with time. Posts were analyzed from between 2 weeks to 4 months old. Thirdly, log word count is included to control for post length. As previously mentioned, the results are purely descriptive. Authors can also elect to turn off detection. If they do so for faster posts which are also less favorably received by readers for different reasons, then the penalty will be over-estimated ($\beta_1$). Conversely, if authors turn off detection for posts which they anticipate will perform well, then the penalty will be under-estimated ($\beta_1$). The analysis demonstrates whether, for a given author, non-scannable and/or predominantly AI posts indeed suffer significantly from reader-imposed penalties. An estimate close to zero suggests that, unless coincidentally balanced out by an author's post selection, readers do not heavily penalize these types of posts.
+
+% Working note in the draft, kept out of the PDF:
+% NEW RESULTS SECTION ORGANIZED AROUND PREDICTIONS
+
+\section{Results by Prediction}
+\label{sec:results}
+
+Findings are grouped by the five predictions in Table~\ref{tbl:predictions}. Generally, neither rule has a large effect as it is not enforced. On Reddit, the rule will only affect people's behavior if breaches are identified (Section~\ref{sec:ban-model}). However, only one out of \stat{flagged-post-banned} reported posts were deleted by moderators. On Substack, writers using AI disable the detection software, and as the model predicted, it is the AI posts that are not scannable. Despite this, people do not actively discriminate against AI posts and so many authors continue to disable detection. People on both platforms tend not to discriminate against AI posts. Predictions 1 and 2 can only be analyzed on Reddit as there is no ban in place on Substack, and also as there is no pre-scanning period in the Substack data. Predictions 3 and 4 can only be analyzed on Substack as there is no option to disable detection on Reddit. Prediction 5 can be analyzed on both.For each prediction, the tests are described first, followed by the results in each setting where it is tested.
+
+\subsection{Prediction 1 (Weak Enforcement): Posting and AI Text Do Not Fall After a Ban}
+\label{sec:p1}
+
+\subsubsection{Tests}
+
+Under the weak enforcement assumption, I would expect the introduction of a ban to have no effect on creation as creators will be able to easily avoid it. I test this assumption by checking if banned communities create less, or less AI, or delete more AI posts, compared to similar unbanned communities. Posting volume is compared between the \stat{ban-n} banned subreddits and comparison subreddits using the stacked event study and the break in trend model (Sections~\ref{sec:stacked}-\ref{sec:assumptions}). The proportion of text posts flagged as AI is compared for the \stat{text-bans} text bans using the AI proportion model, with and without the catch-up adjustment (Sections~\ref{sec:stacked}-\ref{sec:assumptions}). Removals of flagged posts measure enforcement directly (Section~\ref{sec:exit-methods}). Substack has no ban on AI, so Prediction 1 is not tested there.
+
+\subsubsection{Interpretation: Reddit}
+
+There is no decrease in posting following the ban, which provides evidence for the weak enforcement case. In fact, the naive event study suggests that posting increases with bans: banned subreddits post \stat{ban-posts-did} more in the six months following a ban than in the six months prior (95\% CI \stat{ban-posts-did-ci}; Table~\ref{tbl:ban-posts}). This is due to growth being ongoing long before the ban: as compared to the control group, banned subreddits have grown by approximately 2\% more per month across the whole year prior to the ban (joint test of pre-ban coefficients, p \stat{ban-posts-pretrend-p}). Moving each ban 12 months earlier creates a similar ``effect'' (\stat{ban-posts-placebo}, p \stat{ban-posts-placebo-p}).
+
+\tbl[Each row is the change in $\log(1 + \text{posts per month})$ in banned subreddits relative to comparison subreddits, shown as a percentage. Difference in differences rows compare the six months after the ban with the six months before (Section~\ref{sec:stacked}). Unless stated, the comparison subreddits are those in the same AIRules topic with no AI rule (Section~\ref{sec:reddit-data}). Own two matched subreddits uses only the two comparison subreddits chosen for each ban. Content generation communities are those labeled as content generation communities in the AIRules dataset. The placebo moves each ban 12 months earlier, so the whole estimation window lies before the real ban. Trend break rows give $\delta_1$, $\delta_2$ and $\delta_3$ from the break in trend model (Section~\ref{sec:stacked}), with 12 months on either side. Matched on growth uses the three subreddits closest in level and trend in log posts over the months given. Finally, the standard errors are clustered by subreddit.]{ban-posts}{Posts per month around an AI ban}
+
+Banned subreddits only grow more compared to the matched control group, peaking at the time of the ban and not decreasing (Figure~\ref{fig:ban_matched_event_study}). Banning subreddits have been matched on their growth in the twelve to seven months prior to the ban, and therefore grow by 17\% more in the last six months prior to the ban. They then peak, and are only 6\% less than they were in the previous month for the rest of the year. This is also shown using the trend break model, estimated against the growth-matched subreddits. Prior to the ban, there is a positive trend ($\delta_1$ = \stat{ban-matched-trend}, p \stat{ban-matched-trend-p}). There is no increase at the time of the ban ($\delta_2$ = \stat{ban-matched-jump}, p \stat{ban-matched-jump-p}), however there is a drop in growth afterwards ($\delta_3$ = \stat{ban-matched-slope}, p \stat{ban-matched-slope-p}). The bans are implemented at a peak meaning that this is an upper bound on the negative effect of the ban (Section~\ref{sec:assumptions}).
+
+\fig[Coefficients $\beta_k$ in the stacked event study (Section~\ref{sec:stacked}). \stat{ban-n} bans. Shown as a proportion of month $-1$. 95\% confidence intervals. Blue: control subreddits matched on baseline and trend in log posts between months $-12$ and $-1$. Orange: control subreddits matched on months $-12$ to $-7$ only, hence testing the match in months $-6$ to $-1$. Bars along the horizontal axis indicate the periods matched.]{ban_matched_event_study}{Monthly posts around an AI ban.}
+
+The proportion of text posts labeled as AI continues to increase after the ban, at a similar rate to the control group. This shows little evidence that creators are complying with the rule by decreasing the amount they use AI. Before ChatGPT, no posts were labeled in either groups (Figure~\ref{fig:ban_ai_share}). In the six months prior to the ban, \stat{ai-pre-banned} of posts in banned subreddits and \stat{ai-pre-comparison} in the control group were labeled. After the ban, these amounts were \stat{ai-post-banned} and \stat{ai-post-comparison} respectively, showing that the proportion of AI labeled posts increased substantially in banned subreddits.
+
+\fig[Proportion of posts labeled as AI by Pangram, unweighted. 95\% confidence intervals. \stat{text-bans} bans. \stat{text-did-posts} posts scored in the six months before and after each ban. \stat{text-baseline-posts} posts from March to August 2022. The catch-up adjusted estimate uses \stat{ai-catchup-bans} bans and \stat{ai-catchup-posts} posts, as half of each subreddit's pre-ban posts are held out to measure its initial share (Section~\ref{sec:assumptions}).]{ban_ai_share}{Proportion of text posts labeled as AI, with banned and control subreddits.}
+
+All specifications show no increase in the proportion of text posts labeled as AI. The most credible specifications are those that adjust for catch-up, since banned subreddits started with a lower AI proportion than comparison subreddits (Section~\ref{sec:assumptions}), and these show no increase, although the unadjusted specification shows a small increase of \stat{ai-did} (95\% CI \stat{ai-did-ci}).Other specifications range from \stat{ai-other-min} to \stat{ai-other-max}, such as weighting each ban, or labeling mixed posts as AI. Removing any single subreddit still results in a small increase between \stat{ai-loo-min} to \stat{ai-loo-max}. Restricting to bans where the rule applied to text posts only gives \stat{ai-text-rule}. There is some catch-up effect in the data such that subreddits starting at one pp lower will increase by $\sim$\stat{ai-catchup-lambda} more after the ban date ($\lambda$, p \stat{ai-catchup-lambda-p}). Accounting for this gives small increases of \stat{ai-catchup} (95\% CI \stat{ai-catchup-ci}) or \stat{ai-catchup-text} (95\% CI \stat{ai-catchup-text-ci}) for bans where the rule applied to text posts. Restricting to bans where the pre-ban period started after the change in the archive gave the same results.
+
+\tbl[Each row gives $\beta$ from the AI proportion model (Section~\ref{sec:stacked}) showing the change in the probability of a post being labeled as AI in banned subreddits, relative to the control group, after the ban. The outcome is whether or not a post is labeled by the Pangram system -- however, the AI fraction of text specification shows what proportion of text was labeled as AI by the system. Mixed includes posts labeled as Mixed. Each ban weighted gives an average over the differences between each ban, and only includes bans with at least 10 posts in each cell. Rule applied to text posts removes bans where the rule only applied to images, comments or not AI content (Section~\ref{sec:reddit-data}). The catch-up adjustment accounts for the fact that the proportion of AI labeled in banned subreddits prior to the ban was measured by randomly selecting half the pre-ban posts, and hence one ban is removed as there were no posts in the random half. Standard errors are clustered by subreddit.]{ai-share}{Change in proportion of text posts labeled as AI after a ban (pp)}
+
+The data show that there is no large increase in AI text after the ban, but there is also no evidence against a large decrease. The lower bounds of the catch-up adjusted specifications are \stat{ai-catchup-lo}pp and \stat{ai-catchup-text-lo} which are about the same as the total proportion of AI in banned subreddits prior to the ban. Evasion would cause the estimates to decrease (Section~\ref{sec:assumptions}), so it cannot account for them not decreasing.
+
+Moderators rarely remove posts labeled as AI generated, which explains why the ban changes little. Of the \stat{flagged-post-banned} posts labeled as AI in banned subreddits after the ban, only one was removed (\stat{removed-flagged-post-pct}). This is less than the \stat{removed-other-post-pct} of non-labeled posts. Compared to the control group, there is no increase in removals (\stat{removed-did}, 95\% CI \stat{removed-did-ci}). These are lower bounds, as the archive does not capture removals after it has captured the post (Section~\ref{sec:exit-methods}). However, even if there were several times as many removals, the creators would have little to worry about. $q$ is close to 0 in the model, meaning ignoring the ban is the best response.
+
+\subsection{Prediction 2 (Exit): No Sign of AI Posters Leaving}
+\label{sec:p2}
+
+\subsubsection{Tests}
+
+The exit scenario, where AI posters leave the platform entirely rather than changing their behavior, is tested on Reddit by interacting the break in trend model with each banned subreddit's pre-ban AI proportion (Section~\ref{sec:exit-methods}). Exiting predicts a larger slowdown in posting where there was more AI to remove ($\varphi_3 < 0$). Prediction 2 is not tested on Substack: The sample is drawn from publications that posted after the scan launched, so authors who stopped posting are not in it, and there is no before period, since only posts published from July 21st 2026 can be scanned for AI with Pangram.
+
+\subsubsection{Interpretation: Reddit}
+
+The amount of slowing has nothing to do with how much AI there was to remove, so there is no evidence of exit. For the \stat{exit-bans} bans included in the trend break model, there is no increase in slowing for subreddits with greater amounts of AI prior to the ban (Interaction with slope change, $\varphi_3$: \stat{exit-slope} per month per \% (p \stat{exit-slope-p})), giving the wrong sign for exit. There is also no increase in slowing for subreddits with a bigger jump (interaction with jump, $\varphi_2$: \stat{exit-jump}, p \stat{exit-jump-p}). However, the amount of AI prior to the ban was very low (\stat{exit-mean-share} on average) and based on at most 60 posts so it has low power.
+
+\subsection{Prediction 3 (Unraveling): Many Writers Turn Detection Off, and Their Posts Contain More AI}
+\label{sec:p3}
+
+\subsubsection{Tests}
+
+The case of unraveling, where the writers who turn detection off are the ones that use AI, is tested on Substack in two parts (Section~\ref{sec:substack-methods}). The first part is the share of posts with detection turned off, overall, by category and by window. The second part compares the AI proportion of posts with detection off and on, first across publications (always off vs.\ never off, permutation test) and then within the 10 publications that switched (sign flip test). Reddit bans have no option to opt out of detection, so Prediction 3 is not tested there: the closest analog is voluntary labeling, which text communities almost never use (Section~\ref{sec:reddit-label}), and the label study for image communities is in Appendix~\ref{app:flair}.
+
+\subsubsection{Interpretation: Substack}
+
+Authors turned off detection on approximately one in four posts, which is much higher than unraveling predicts, as detection is on by default and authors must actively turn it off. 24\% of posts (73/307, 95\% CI: [14\%, 34\%]) had detection turned off. 19 of the 64 publications had at least one post with detection turned off. The proportion varies across subcategories (Table~\ref{tbl:substack-sample}), from 11\% in Finance to 33\% in Culture and 42\% in Fiction.
+
+Many authors had detection turned off as a default setting: nine publications had all their 2-6 posts turned off (45 posts in total). Another ten publications had posts with detection on and off, and six of these had half or more of their posts turned off.
+
+The second part of the unraveling prediction is supported, as posts with detection turned off contained substantially more AI generated text. On average, posts with detection turned off scored 53\% AI using the API, and 55\% of these scored 50\% or more. Posts that could be scanned by readers scored 15\% AI on average, 13\% scored 50\% or more. The majority of AI text in the sample was hidden from the readers: of the 71 posts that scored 50\% or more, 40 (56\%) had detection turned off, while only 14\% of the other 236 posts had detection turned off. If a reader scanned all posts, they would see less than half of the mostly AI posts.
+
+The difference is not due to the type of authors or the difference in scoring (Table~\ref{tbl:substack-ai}). Publications that always turned off detection scored 61\% AI on average, compared to 15\% for those that never turned it off (Permutation p $<$ 0.001). This still holds if both groups are scored using the API (difference of 43pp, p = 0.002). Of the nine publications that always turned detection off, five had an average score of more than 50\% AI, but only four of the 45 ``always on'' publications had this. Fixing the author, there is still a difference, but it is smaller. Publications that switched had posts with detection off scoring 20pp more AI than their posts with detection on, when scored using the API (10 publications, Sign-flip p = 0.06). Six of these had posts with detection off scoring higher by 5-60pp. Three had all posts scoring 0\% and one had posts with detection off scoring less.
+
+\begin{table}[htbp]\centering
+\caption{AI proportion in Substack posts based on detection status and publication}\label{tbl:substack-ai}
+\begin{tabular}{llllll}
+\toprule
+Publications & Number & Posts & Scored by & Average AI per post & Posts $\geq$ 50\% AI \\
+\midrule
+Always on & 45 & 206 & Reader scan & 15\% & 28 (14\%) \\
+Switched (on) & 10 & 28 & Reader scan & 12\% & 3 (11\%) \\
+Switched (off) & 10 & 28 & API & 47\% & 14 (50\%) \\
+Always off & 9 & 45 & API & 57\% & 26 (58\%) \\
+\bottomrule
+\end{tabular}
+\resultnote{The table covers 307 posts in 64 publications. Always-on/off refers to publications where all posts in the sample had detection on/off. Switched refers to publications where some posts had detection on/off. AI proportion refers to the proportion of text scored as AI generated. For posts that could be scanned, this was done by the reader. For posts with detection off, this was done using Pangram's API. This table shows each post weighted equally. The text shows the average per publication, so each publication is weighted equally. Always-on posts scored using the API (40 random posts) averaged 22\% AI, and of these posts, 22\% scored 50\% or more. Switched posts with detection on average around 14\% AI using the API.}
+\end{table}
+
+The reason that some categories have little AI detected is because of non-compliance. Detection was turned off most in Fiction and Culture, as few posts in these categories could be scanned and scored as AI. However, nearly all the mostly AI written posts in these categories had detection turned off: 6/6 in Fiction and 11/12 in Culture. The only exception was Finance, where 43\% were mostly AI, but 16 of the 20 posts could be scanned.
+
+Non-compliance is a noisy signal, as some authors that only had human written posts also turned off detection. Two of the nine always-off publications scored near 0\% on all posts, and three of the switched publications also scored near 0\%. The reasoning behind this can be seen from the author's notes: one always-off publication states ``AI detection does not work.'' Another asks readers not to submit their posts to Pangram. However, if a reader assumed a post was AI because it could not be scanned, they would be correct more often than not. Substack therefore shows the sorting half of unraveling (the hidden posts are the AI posts) without the unraveling itself (many authors still hide), which is what the model predicts when readers impose little penalty (Prediction 5).
+
+\subsection{Prediction 4 (Visibility): Reader Labels Did Not Increase Opt-Outs}
+\label{sec:p4}
+
+\subsubsection{Tests}
+
+More authors should switch the detection option off to make the AI more hidden now that a larger number of readers can see the scanning results, since Substack began labeling posts in October 2026. This is tested on Substack by comparing the share of posts with detection turned off before and after reader labels were introduced on October 14th, 2026, across windows and within the 44 publications with posts on both sides (Section~\ref{sec:substack-methods}). Reddit had no comparable change in how visible AI detection was, so Prediction 4 is not tested there.
+
+\subsubsection{Interpretation: Substack}
+
+There was no increase in non-compliance following the changes to increase visibility of scan results, which does not support Prediction 4. The proportion of posts with detection turned off remained roughly the same between July 21st to August (25\%), September (25\%) and October (22\%). Within publications, the proportion of posts published after October 14th with detection turned off was 4pp less than before (95\% CI [$-12$, 3], 44 publications). This rules out a large increase, but does not rule out a small increase. Visibility only matters if readers act on what they see: in the model, the labels raise the share of readers who see a result ($s$), but the gain to AI authors from turning detection off is $s \cdot d(1 - \mu_d)$, which stays near zero if the reader penalty $d$ is near zero. The null result is therefore consistent with the lack of reader penalty (Prediction 5).
+
+\subsection{Prediction 5 (Discount): Readers Impose Little Penalty}
+\label{sec:p5}
+
+\subsubsection{Tests}
+
+In both models, negative reader reactions to an AI post (penalty $d$, Section~\ref{sec:detector-model}) are shown by lower levels of likes and up/downvotes, and more comments identifying a post as being AI produced. In both settings, are made either between posts within the same subreddit/period or by the between posts by the same author. Therefore, variations in community size do not affect the resulting data. I analyzed engagement data to compare the performance of AI produced posts to that of non-AI posts: on Reddit this includes score and comments (subreddit/period, Section~\ref{sec:exit-methods}), and on Substack, likes, comments and restacks (Section~\ref{sec:substack-methods}). Comments identifying a post as AI generated are also analyzed, using the same text pattern in both settings with all comments read.
+
+\subsubsection{Interpretation: Reddit}
+
+Creators face a minimal penalty from readers for AI generated posts. Within a subreddit and window, posts labeled as AI received $\sim$\stat{readers-comments-pct} fewer comments (\stat{readers-comments}pp, 95\% CI \stat{readers-comments-ci}), and scored similarly (\stat{readers-score}pp, 95\% CI \stat{readers-score-ci}) (Table~\ref{tbl:readers}). Readers rarely labeled posts as AI written, and when they did, Pangram agreed. \stat{readers-callout-flagged-pct} of labeled posts were called out (\stat{readers-callout-flagged}), compared to \stat{readers-callout-other-pct} of other posts (\stat{readers-callout-other}). No posts prior to ChatGPT were called out.
+
+If people are more likely to distrust AI posts after a ban, then the penalty for commenting on AI posts should also increase ($\theta_4 < 0$). However, there is no evidence to support this. In fact, the difference in the number of comments for AI and non-AI posts reduced post-ban (\stat{readers-comments-ban} log points, 95\% CI \stat{readers-comments-ban-ci}). Again though, this is only for the \stat{readers-flagged-pre-banned} tagged posts pre-ban in banned subreddits.
+
+\tbl[Posts scored in the six months before and after each of the \stat{text-bans} bans. labeled vs other refers to $\theta$ from section~\ref{sec:exit-methods}. Comparing posts labeled as AI by Pangram to other posts in the same subreddit, stack and window. Ban refers to the coefficient on AI $\times$ Banned $\times$ Post. Score refers to upvotes minus downvotes in the one to three days after posting in the archive. Comments exclude comments by the author and AutoModerator. Called out refers to comments stating the post was AI written. Hand checked. Standard errors clustered by subreddit (130-132 subreddits).]{readers}{Responses from readers to AI labeled posts on Reddit}
+
+\subsubsection{Interpretation: Substack}
+
+There appears to be no penalty from readers to posts with detection turned off or mostly AI generated, which does not support the reader penalty part of the unraveling prediction. None of the six estimates within publications were different from zero (Table~\ref{tbl:substack-engagement}). Wide confidence intervals mean posts with detection turned off could receive up to $\sim$43\% fewer likes or 35\% more.
+
+\begin{table}[htbp]\centering
+\caption{Engagement on Substack posts with detection turned off and mostly AI posts (within publications) (log points)}\label{tbl:substack-engagement}
+\begin{tabular}{lllll}
+\toprule
+Outcome & Detection off & CI & Score $\geq$ 50\% AI & CI \\
+\midrule
+Likes & $-$0.13 & [$-$0.57, 0.30] & +0.11 & [$-$0.15, 0.37] \\
+Comments & $-$0.17 & [$-$0.59, 0.24] & $-$0.35 & [$-$0.88, 0.17] \\
+Restacks & +0.06 & [$-$0.56, 0.68] & +0.22 & [$-$0.21, 0.65] \\
+\bottomrule
+\end{tabular}
+\resultnote{Each row shows the results of one regression estimating $\log(1 + \text{count})$. Detection off and score $\geq$ 50\% AI were used as explanatory variables, and the columns report $\beta_1$ and $\beta_2$ from the engagement model (Section~\ref{sec:substack-methods}). Fixed effects were used for each publication. Controls were used for log(age of post in days from publication to 13th of November) and log(word count). 307 posts in 64 publications. Detection off identified from the 10 switched publications. Standard errors clustered by publication.}
+\end{table}
+
+Large variations in numbers of likes (Table~\ref{tbl:substack-summary}) occur as a result of whether or not an author has disabled detection. Across all posts, the median post with detection turned off received 33 likes, while human posts that could be scanned received 87 likes and mostly AI posts that could be scanned received 55 likes. However, only 19 out of the 64 publications provided non-detectable posts and therefore comparisons are largely between authors and their differently sized audiences. Differences in numbers of likes between posts within publications cannot be distinguished from zero (Table~\ref{tbl:substack-engagement}). Within categories, predominantly AI generated posts had $\sim$43\% fewer likes than other posts ($-$0.56pp, p = 0.12). Again, this combines the potential impact of being AI generated with differences in audience size. Permitting post-specific impacts to vary pre- and post- introduction of reader tags also had no impact (All interactions p $>$ 0.4). Only 69 posts were after this date.
+
+No posts were labeled as AI written by readers. None of the 8912 comments stated that the post underneath was written with AI. Even the 71 mostly AI posts received no comments. 9 comments fit the call-out pattern, however these all referred to something else as AI slop, such as the news. One comment mentioned Pangram but this was to argue against another commenter. Substack readers either do not notice AI text, do not scan or do not mention it. However, the results cannot determine which scan results are private.
+
+\subsubsection{Interpretation: Comparing the settings}
+
+Readers in both settings impose little penalty on AI content, and the small penalty that exists is on Reddit. AI posts on Reddit receive fewer comments and \stat{readers-callout-flagged-pct} are called out, while on Substack no post was called out and engagement does not differ. One reason may be that Reddit readers can see and discuss a post publicly, while Substack scan results are private to the reader who runs them. In both settings the reader penalty $d$ is close to zero, which is why neither the ban (Prediction 1) nor the detector (Predictions 3-4) changes much about what creators post.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+There are three limitations common to both settings. Both look at detectable AI text, but creators who edit their AI text to appear human are classified as human. Both initially identified bans and a detector between 6-12 and 4 months respectively, and reader reactions may increase as audiences become more familiar with detectors. Neither includes images, which most of the bans on Reddit target.
+
+The Reddit results on AI text, removals and readers only apply to text subreddits, which are \stat{text-bans} of the \stat{ban-n} bans. There is also no evidence against a moderate decrease in detectable AI text (Section~\ref{sec:p1}).
+
+The major limitation of the Substack analysis is the sample size: there are 64 publications, 9 of which always have detection turned off and 10 which switched. Within publications there are only 10 publications which we can use to compare the proportion of AI in the publications (p = 0.06) and engagement. When looking at engagement there are also fixed effects of the author, meaning there may be differences in quality between posts which have detection turned off by the authors. These differences could be because of faster or more routine posts, but it means that engagement estimates will therefore be confounded by any reaction of the readers to detection being turned off. Engagement is measured on one day, between two weeks and four months after the post and only measures reader behavior, not whether they scanned or what they think.
+
+The other Substack limitations are due to the measurements: posts which cannot be scanned are scored using the API and the rest are scored by the reader. However, there is a high agreement between the scores (68 posts scored both ways). The main results are using the API for both sides. There were zero false positives for pre-2022 text on Reddit (n=\stat{text-baseline-posts}), but newsletter text may be different. Assuming posts which cannot be scanned without reason had detection turned off by the author is an assumption, and the status is measured at the time of checking. Posts checked on 12th November are 5 points more likely to have detection turned off than those checked between 8th - 11th November (95\% CI 0 to 11), implying that authors may still be turning detection off. Lastly, publications are taken from Substack categories, which means they will favor more established newsletters.
+
+\section{Conclusions and Future Work}
+\label{sec:conclusion}
+
+Overall, the rules intended to make it more costly for creators to present AI generated work as humans have not had a large effect on what creators post. The bans on Reddit have not caused creators to post less or have a lower proportion of detectable AI since the AI posts are almost never removed by moderators. On Substack, authors using AI are silencing the detector as predicted by the disclosure theory. However, there is no cost to authors for silencing, so silence is prevalent. In both scenarios, the rule has no active audience to affect the AI content. Future work could look into whether this changes when detection becomes more visible, for example if we look at the reader labels on Substack over a longer time period or use bans with automated enforcement.
+
+There are several next steps that could be tested. First, consider whether weak deterrence occurs: if writers do not completely avoid using AI but instead make the text appear human, the amount of text with detectable AI in the platform should be unchanged. However, the proportion of text classed as Mixed/Part AI should increase. Comparing the proportion of detectable AI and Mixed/Part AI text before and after the ban and creating a triple difference depending on the detectability of the text can tell us if the ban has a greater effect on detectable text. Second, looking at whether displacement occurs: if writers who posted frequently on the banned subreddits continue to post AI, but only in subreddits which were not banned, then the ban has simply displaced AI content. Third, looking into why there is no deterrence from silence on Substack: this could be because users do not notice that they have not been scanned, or they do notice but do not care. If the former is true then having visibility of silence (such as adding a note to say the user has turned detection off) would lead to unraveling, however if the latter is true then no design of silence will likely lead to unraveling. Finally, the results suggest a design consideration for platforms. Currently, it is seen that both readers and moderators currently do not place a large cost on AI content, so it may be preferable to implement an optional detection system (with the default option being detection on) over implementing a ban.
+
+% The draft's reference list also includes these sources, which the text does not cite.
+\nocite{acl2023policy, best2026against, ab853, sb942, eu2024aiact, iclr2025policies, icml2026call, neurips2025policy, pangram2026open}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+% Number appendix tables and figures A1, A2, ...
+\setcounter{table}{0}\renewcommand{\thetable}{\thesection\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{\thesection\arabic{figure}}
+\section{}
+\label{app:flair}
+
+There are insufficient switches to a mandatory flair for AI content to draw firm conclusions. Only four switches to mandatory flair exist (wallpaper, November 2024; Shrek, October 2023; NikkeMobile, April 2024; Frozen, January 2024 (same post as image content banned in main AI tools)). These are compared to 9 subreddits with optional flair, but no requirements or bans in the switcher period ($\pm$6 months).
+
+For creators, AI content will be labeled if it is easily detected. For readers, engagement depends on their belief that a post is AI. Posts with the flair will have engagement $E(1)$. Posts without flair will have engagement $E(\mu_0)$, where $\mu_0$ is the belief of readers that a post is AI if it does not have the flair. The cost in terms of engagement of the flair is $\Delta = E(\mu_0) - E(1)$. If the content is unlabeled, it will be detected by moderators or commenters with probability $p_i$, the detectability. If detected, the creator incurs a cost $c$ (downvotes, deletion, or a ban, as in section~\ref{sec:ban-model}). The creator will label AI content if:
+\[
+  E(1) \geq (1 - p_i) \cdot E(\mu_0) + p_i \cdot (E(1) - c) \iff p_i \geq p^* \equiv \Delta / (\Delta + c)
+\]
+
+If $\Delta > 0$ and $c$ is finite, then the threshold $p$ is between 0 and 1. Easy to detect content will be labeled, and hard to detect content will not. Given that AI content is fixed, we can find the proportion of AI content that is labeled by the creators as $1 - F(p)$, where $F$ is the distribution of detectability.
+
+Creators decide whether to post AI content, and each creator has an outside option $o_i$ (posting elsewhere, or not posting). They will post in the community if:
+\[
+  \max\{E(1), (1 - p_i) \cdot E(\mu_0) + p_i \cdot (E(1) - c)\} \geq o_i
+\]
+
+This means that if there is a change in policy, this can cause a change in both the level of AI content in a community and the level that is labeled. A mandatory flair increases $c$ and likely $p_i$, lowering $p$. AI content with detectability between the new and old thresholds will be labeled, so the proportion with a flair ($F$) increases. However, creators of hard to detect AI content may no longer post in the community as their payoffs fall below their outside option, so the overall level of AI content falls. If the community does not penalize AI content ($\Delta \leq 0$), then all AI content would have been labeled, and the imposition of a mandatory flair makes no difference.
+
+We can relate the results of this model to three variables for each subreddit-month. Let $F_{st}$ be the proportion of AI labeled content in posts in community $s$ in month $t$, $A_{st}$ be the proportion of AI content in posts, and $L_{st}$ be the proportion of labeled AI content. Therefore:
+\[
+  F_{st} = L_{st} \cdot A_{st} \implies \Delta \ln F_{st} = \Delta \ln L_{st} + \Delta \ln A_{st}
+\]
+
+If the imposition of mandatory flair on AI content causes creators to label more AI content that was previously unlabeled, then $F_{st}$ will increase in the treatment month, whilst $A_{st}$ remains unchanged. If the imposition causes AI content to be reduced, $A_{st}$ will fall. This may cause $F_{st}$ to fall. If creators were already labeling AI content in the voluntary period, then neither variable will change. As we can only observe $F_{st}$ from the flair, we cannot distinguish between these two possibilities. To distinguish between the two, we would need to know $A_{st}$ using an image detection method. However, as Pangram only scores text (section~\ref{sec:reddit-data}), we cannot do this.
+
+For each switcher $j$, a regression is run with the treatment and control communities for the 6 months before and after the treatment month ($E_j$):
+\[
+  Y_{sjt} = \beta\,\text{Switcher}_{sj}\text{Post}_{jt} + \alpha_{sj} + \gamma_{jt} + \varepsilon_{sjt}, \qquad E_j - 6 \leq t \leq E_j + 5,
+\]
+where $Y_{sjt}$ is the proportion of AI labeled content, or $\log(1 + \text{posts})$. $\text{Switcher}_{sj}$ is 1 for the treatment community, and $\text{Post}_{jt}$ is 1 from the treatment month. Fixed effects are the same as in section~\ref{sec:stacked}. Only 4 treatment communities mean that standard errors from clustering are not reliable. Therefore, for each treatment community, the estimate of $\beta$ is compared to the same estimate in placebo months $\tau$ before treatment:
+\[
+  p_j = \frac{1 + \sum_\tau \mathbf{1}\bigl[|\beta_j(\tau)| \geq |\beta_j(E_j)|\bigr]}{1 + |T_j|}
+\]
+where $T_j$ is the set of placebo months for switcher $j$.
+
+\tbl[AI labeled content proportion is the proportion of posts in the 6 months before/after the treatment with AI labeled content. DiD compares the treatment community with the control communities (communities with optional flair, no requirements/bans in the period). Placebo $p$ is {[1 + number of placebo months where the magnitude of the estimate is equal to or greater than in the treatment month]/[1 + total placebo months]}.]{flair-switchers}{Flair proportion and posting around a mandatory AI label switch (6 months either side)}
+
+Placebo months are months before the flair existed, and the complete $\pm$6 months after the flair existed. Number of placebo months in ( ). Posts per month placebo are all previous months in 2022.
+
+In two clean cases (wallpaper and Shrek), the proportion of AI labeled content increased in the treatment month. In Frozen, a partial ban also occurred alongside the mandatory flair, so the proportion of AI labeled content fell. In NikkeMobile, a restriction on AI content occurred alongside the mandatory flair, so the proportion did not change. The control communities show little change in the proportion of AI labeled content (around \stat{flair-control-pre-wallpaper} pre-wallpaper treatment). No estimates could be distinguished from placebo months.
+
+With only 4 treatment communities (2 including a change in rules and partial overlap between Shrek and change in archive capturing), we cannot make any conclusions on whether mandatory labeling increases labeling.
+
+\fig[Each plot shows the switcher vs the comparison group (subreddits with optional labeling). The shaded months were captured late by the archive.]{flair_event_study}{Flair proportion of posts around a mandatory AI label switch.}
+
+\paragraph{AI Disclosure Statement:} I did not use AI to draft or revise large portions of my essay, and rewrote almost all of my essay from last time. I used AI to create the graphs and help me come up with captions for my tables. I also used AI to help me find points where I should refer back to other sections throughout the paper.
+
+\end{document}

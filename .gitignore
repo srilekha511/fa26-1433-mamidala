@@ -34,5 +34,9 @@ data/raw/*
 data/derived/*
 !data/derived/README.md
 
-# Paper drafts are kept locally, not in Git
-paper/
+# Paper: only the LaTeX source, its bibliography and README are in Git. Drafts, notes and
+# build output (paper/paper.pdf, rebuilt by run_all.sh) stay local.
+paper/*
+!paper/paper-latex.tex
+!paper/references.bib
+!paper/README.md

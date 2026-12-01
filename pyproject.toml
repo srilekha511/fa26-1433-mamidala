@@ -1,0 +1,23 @@
+[project]
+name = "ai-disclosure-labels"
+version = "0.1.0"
+description = "Analysis code for the AI disclosure labels paper (Reddit and Substack)."
+requires-python = ">=3.13"
+dependencies = [
+    "pandas==2.3.0",
+    "numpy==2.2.6",
+    "scipy==1.16.0",
+    "matplotlib==3.10.3",
+    "pyarrow==20.0.0",
+    "beautifulsoup4==4.14.3",
+]
+
+[project.optional-dependencies]
+# Only code/score_pangram.py (the open Pangram model, not used for the paper's scores) needs these.
+open-model = ["torch", "transformers", "emoji"]
+
+[dependency-groups]
+dev = ["pytest==8.3.4"]
+
+[tool.uv]
+package = false

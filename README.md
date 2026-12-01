@@ -1,52 +1,66 @@
-# Research project title
+# Voluntary and Mandatory AI Disclosure: Creator Labeling and Audience Engagement on Reddit and Substack
 
 Replace this text with a one-sentence description of the research question.
 
 ## Reproducing the project
 
-### Software setup
+You need three things, in this order: the software (1), the inputs (2), and then one command that rebuilds every
+result and the paper (3). Run every command from the project root (the folder that holds this README); the scripts
+use paths relative to it, so the project works from any folder.
 
-- Python 3.13.1. From the project root: `python3 -m pip install -r requirements.txt` (versions tested are pinned
-  there). Run tests with `python3 -m pytest tests`.
+### 1. Software setup
 
-### Inputs
+Tested on macOS with:
 
-The paper's analyses read `data/derived/` (ban samples, monthly post counts, the scored text sample and its Pangram
-scores), `data/hand_coded/` (committed) and the cached Arctic Shift posts and comments in `data/raw/arctic/`.
-`data/raw/` and `data/derived/` are not in Git; the steps below rebuild them from the AIRules release, the Arctic
-Shift API (pulled October-November 2026) and the Pangram API (pangram-4.1; paid, needs an API key). See
-`data/raw/README.md` for each source. The Substack results (Section 5 and Tables 6, 7, 10 and 12 of the paper) come
-from the Substack sample described below.
+- **Python 3.13.1**, with packages installed by [uv](https://docs.astral.sh/uv/) (tested with uv 0.11).
+  `pyproject.toml` lists the packages and `uv.lock` records the exact versions. From the project root:
 
-### Building the inputs
+  ```sh
+  uv sync --locked                # installs Python 3.13 packages into .venv/; errors if pyproject.toml and uv.lock disagree
+  source .venv/bin/activate       # so `python3` below is the project's Python (run_all.sh finds .venv/ on its own)
+  python3 -m pytest tests         # check the install
+  ```
 
-A fresh clone has none of the data the analyses read: `data/raw/` and `data/derived/` are not in Git. Follow the
-steps below in order to rebuild them. Run every command from the project root (the folder that holds this README).
+  `code/score_pangram.py` (the open Pangram model, not used for the paper's scores) also needs
+  `uv sync --locked --extra open-model`.
+- **A TeX distribution with `latexmk`**, `pdflatex` and `bibtex`, to build the paper. Tested with TeX Live 2026
+  (TinyTeX, pdfTeX 1.40.29) plus its `makecell` package. On macOS, MacTeX includes everything; on Debian or Ubuntu,
+  install `latexmk texlive-latex-extra texlive-fonts-recommended`; on Windows with MiKTeX, install the `latexmk`
+  package and Perl. Check with `latexmk --version`. uv does not install these.
+- **Git LFS** ([git-lfs.com](https://git-lfs.com); run `git lfs install` once), to download the AIRules data.
+- **A Pangram API key**, only to rescore posts (paid). Save the key, on its own, in `~/.pangram_key`; the scripts
+  read it from there and never print it.
+
+### 2. Inputs
+
+`data/raw/` and `data/derived/` are not in Git, so a fresh clone has none of the data the analyses read. The
+sources, and where each belongs:
+
+| Source | Release or extract used | Where it goes | How to get it |
+|---|---|---|---|
+| AIRules (Lloyd et al., CHI 2025) | `longitudinal_subreddit_set.csv` and `rules_subreddit_set.csv` from github.com/sTechLab/AIRules (Git LFS) | `data/raw/airules/` | Step 1 below |
+| Arctic Shift Reddit archive | Posts and comments pulled October-November 2026 | `data/raw/arctic/` | Steps 2 and 3 (no account needed) |
+| Pangram API scores | Model pangram-4.1 | `data/derived/`, `data/raw/pangram*/` | Steps 2.4 and 4.3 (paid; needs an API key) |
+| Substack public pages | Post text and engagement for the coded sample | `data/derived/` | Step 4 (no account needed) |
+| Hand coding | Approved AI flairs, rule dates, the coded Substack samples, call-out codes | `data/hand_coded/` | Already committed |
+
+`data/raw/README.md` documents each source and its access dates. The paid Pangram API is the only input that needs
+an account: anyone with a key can rerun steps 2.4 and 4.3. Every random draw uses a seed fixed in the code (for
+example `SEED = 1433` in the Substack scripts, and seeds from each subreddit and window in `sample_ban_text.py`), so
+the samples come out the same on every run.
 
 Two things to know before you start:
 
-- **The hand coding is already done.** The files in `data/hand_coded/` (approved AI flairs, rule dates, the coded
-  Substack samples and call-out codes) are committed. Steps marked *by hand* say where each file came from; you do
-  not need to redo them to reproduce the results.
+- **The hand coding is already done.** Steps marked *by hand* say where each committed file came from; you do not
+  need to redo them.
 - **Stopped downloads can be restarted.** The fetch scripts save as they go and skip what is already saved, so if
   one stops, run the same command again.
 
-**Shortcut:** after step 0, `bash build_inputs.sh` runs steps 1 to 4 in order. Before the paid Pangram scoring, it
-shows how many posts and words are left and asks before spending credits (`--yes` skips the question, `--no-paid`
-stops there). It skips the steps that only fed the committed hand coding (3.1, 3.2, 3.3 and 3.5) and never reruns
-the Substack draws. If it stops, run it again: finished downloads and scores are skipped. The steps below are what it
-runs, for doing them one at a time.
-
-#### Step 0: Set up
-
-1. Install Python 3.13.1, then the packages: `python3 -m pip install -r requirements.txt`.
-2. Check the install: `python3 -m pytest tests`.
-3. Install [Git LFS](https://git-lfs.com) and run `git lfs install` once. Step 1 needs it.
-4. Get a [Pangram](https://www.pangram.com) API key and save it, on its own, in a file named `.pangram_key` in your
-   home folder (`~/.pangram_key`). The scripts read it from there and never print it. The API is **paid**; steps 2.4
-   and 4.3 use it.
-
-The other sources (the Arctic Shift Reddit archive, the Wayback Machine and Substack's public pages) need no account.
+**Shortcut:** `bash build_inputs.sh` runs steps 1 to 4 in order. Before the paid Pangram scoring, it shows how many
+posts and words are left and asks before spending credits (`--yes` skips the question, `--no-paid` stops there). It
+skips the steps that only fed the committed hand coding (3.1, 3.2, 3.3 and 3.5) and never reruns the Substack draws.
+If it stops, run it again: finished downloads and scores are skipped. The steps below are what it runs, for doing
+them one at a time.
 
 #### Step 1: Download the AIRules data
 
@@ -125,11 +139,17 @@ Not needed to reproduce the results. `python3 code/find_label_rule_subreddits.py
 Earlier exploratory scripts, not used in the results: `code/fetch_flair_counts.py`, then
 `code/plot_wallpaper_flair.py`.
 
-### Run the analyses
+### 3. Build command
 
-With the inputs built (`bash build_inputs.sh`, or steps 0 to 3), from the project root: `bash run_all.sh`. It reruns the four Reddit analyses
-(`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`, `analyze_reddit_did.py`), which overwrite
-every number (`output/*.txt`), table (`output/*.tex`) and figure (`output/*.pdf`) in `output/`.
+With the software and inputs in place, from the project root:
+
+```sh
+bash run_all.sh
+```
+
+It reruns the four Reddit analyses (`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`,
+`analyze_reddit_did.py`), which overwrite every number (`output/*.txt`), table (`output/*.tex`) and figure
+(`output/*.pdf`) the paper reads, then builds the paper. **The PDF is `paper/paper.pdf`.**
 
 ## Repository structure
 
@@ -139,6 +159,7 @@ every number (`output/*.txt`), table (`output/*.tex`) and figure (`output/*.pdf`
 | `data/raw/` | Original source data; ignored by Git unless explicitly allowed |
 | `data/derived/` | Data created by the project's code; ignored by Git unless explicitly allowed |
 | `output/` | Generated figures, tables, and other results |
+| `paper/` | The paper's LaTeX source (`paper-latex.tex`) and bibliography (`references.bib`); the build writes `paper.pdf` here |
 | `docs/` | Project notes, including the Reddit analysis sample memo (`docs/analysis-sample-memo.md`) |
 
 ## Working practices
