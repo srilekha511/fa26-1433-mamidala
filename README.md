@@ -1,6 +1,7 @@
 # Voluntary and Mandatory AI Disclosure: Creator Labeling and Audience Engagement on Reddit and Substack
 
-Replace this text with a one-sentence description of the research question.
+When labeling is voluntary, how much AI content do creators leave unlabeled, and do AI rules (bans on Reddit, an
+author-controlled AI detector on Substack) or readers' reactions change that?
 
 ## Reproducing the project
 
