@@ -1,0 +1,21 @@
+<svg viewBox="0 0 520 172" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Monthly share of r/wallpaper posts flaired as AI, 2022 to 2025">
+<line x1="34" x2="458" y1="146.0" y2="146.0" stroke="#e3e6eb" stroke-width="1"/>
+<text x="28" y="150.0" text-anchor="end" font-size="11" fill="#5b6270">0%</text>
+<line x1="34" x2="458" y1="107.2" y2="107.2" stroke="#e3e6eb" stroke-width="1"/>
+<text x="28" y="111.2" text-anchor="end" font-size="11" fill="#5b6270">10%</text>
+<line x1="34" x2="458" y1="68.4" y2="68.4" stroke="#e3e6eb" stroke-width="1"/>
+<text x="28" y="72.4" text-anchor="end" font-size="11" fill="#5b6270">20%</text>
+<line x1="34" x2="458" y1="29.5" y2="29.5" stroke="#e3e6eb" stroke-width="1"/>
+<text x="28" y="33.5" text-anchor="end" font-size="11" fill="#5b6270">30%</text>
+<text x="34.0" y="164" text-anchor="middle" font-size="11" fill="#5b6270">2022</text>
+<text x="149.6" y="164" text-anchor="middle" font-size="11" fill="#5b6270">2023</text>
+<text x="265.3" y="164" text-anchor="middle" font-size="11" fill="#5b6270">2024</text>
+<text x="380.9" y="164" text-anchor="middle" font-size="11" fill="#5b6270">2025</text>
+<line x1="117.8" x2="117.8" y1="14" y2="146.0" stroke="#1a1d23" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="123.8" y="24" font-size="11.5" font-weight="700" fill="#1a1d23">Sep 2022: mods add “Made by AI” flair</text>
+<text x="123.8" y="39" font-size="11.5" font-style="italic" fill="#5b6270">“Flairing is not required”</text>
+<polyline points="34.0,145.3 43.6,146.0 53.3,146.0 62.9,146.0 72.5,146.0 82.2,146.0 91.8,146.0 101.5,146.0 111.1,140.8 120.7,131.5 130.4,138.0 140.0,135.3 149.6,131.3 159.3,122.6 168.9,124.9 178.5,120.1 188.2,126.6 197.8,125.9 207.5,105.3 217.1,109.0 226.7,52.7 236.4,60.6 246.0,77.7 255.6,100.6 265.3,91.4 274.9,80.8 284.5,76.0 294.2,90.2 303.8,121.9 313.5,97.3 323.1,107.1 332.7,103.8 342.4,91.1 352.0,87.0 361.6,59.6 371.3,73.2 380.9,65.3 390.5,73.5 400.2,82.8 409.8,60.9 419.5,76.3 429.1,63.6 438.7,28.3 448.4,43.1 458.0,38.6" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="458.0" cy="38.6" r="4" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<text x="467.0" y="42.6" font-size="13" font-weight="700" fill="#1a1d23">28%</text>
+<text x="467.0" y="56.6" font-size="10.5" fill="#5b6270">Sep 2025</text>
+</svg>

@@ -1,0 +1,11 @@
+role,window,flagged,posts,recaptured,median_score,median_comments,callout_pct
+control,baseline,not flagged,920,6,2.0,4.0,0.0
+control,post,not flagged,2711,2505,2.0,3.0,0.037
+control,post,flagged AI,87,85,1.0,1.0,1.149
+control,pre,not flagged,2637,1539,2.0,4.0,0.076
+control,pre,flagged AI,65,54,1.0,2.0,1.538
+treated,baseline,not flagged,672,8,9.0,4.0,0.0
+treated,post,not flagged,2380,2129,2.0,4.0,0.0
+treated,post,flagged AI,57,56,3.0,5.0,7.018
+treated,pre,not flagged,2305,1364,2.0,4.0,0.0
+treated,pre,flagged AI,23,15,2.0,1.0,0.0
