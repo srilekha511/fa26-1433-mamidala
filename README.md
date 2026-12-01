@@ -15,8 +15,8 @@ The paper's analyses read `data/derived/` (ban samples, monthly post counts, the
 scores), `data/hand_coded/` (committed) and the cached Arctic Shift posts and comments in `data/raw/arctic/`.
 `data/raw/` and `data/derived/` are not in Git; the steps below rebuild them from the AIRules release, the Arctic
 Shift API (pulled October-November 2026) and the Pangram API (pangram-4.1; paid, needs an API key). See
-`data/raw/README.md` for each source. The Substack results (Section 5 and Tables 6, 7, 10 and 12 of the paper) were
-collected by hand and are typed into the paper; no data or code for them are in this repository yet.
+`data/raw/README.md` for each source. The Substack results (Section 5 and Tables 6, 7, 10 and 12 of the paper) come
+from the Substack sample described below.
 
 ### Run the analyses
 
@@ -48,7 +48,7 @@ ChatGPT), then `python3 code/score_pangram.py` (open Pangram; accept the model's
 The paid run used the Pangram API instead: `python3 code/score_pangram_api.py select`, then `run N` in batches, then
 `python3 code/analyze_ban_ai_share.py` (flagged share by window, difference-in-differences, figure in `output/`).
 
-Substack sample (branch `substack-pipeline`). `code/substack.py` reads Substack's public JSON endpoints
+Substack sample. `code/substack.py` reads Substack's public JSON endpoints
 (unofficial; the archive pages by cursor, which the substack-api package does not yet handle).
 `python3 code/substack_pilot.py` draws the pilot posts into `data/hand_coded/substack_pilot.csv`, then *by hand*:
 open each `reader_url` logged in, run "Scan for AI text" and fill in the blank columns (see the script's docstring).
