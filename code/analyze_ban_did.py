@@ -223,10 +223,10 @@ def main():
     print(matched.round(3).to_string(index=False))
     plot_matched(paths, OUTPUT / "ban_matched_event_study.png")
     plot_matched(paths, OUTPUT / "ban_matched_event_study.pdf", title=False)
-    export_paper(df, treated, controls, posts, est, pre_p, tb_main, matched)
+    export_paper(df, treated, controls, posts, est, pre_p, tb_main, matched, paths)
 
 
-def export_paper(df, treated, controls, posts, est, pre_p, tb, matched):
+def export_paper(df, treated, controls, posts, est, pre_p, tb, matched, paths):
     """The paper's Table 4 (banned and comparison subreddits), Table 8 (posts around a ban) and the numbers its text
     quotes from them."""
     bans = df.loc[df["treated"], "stack"].unique()
@@ -268,6 +268,8 @@ def export_paper(df, treated, controls, posts, est, pre_p, tb, matched):
 
     main, placebo = e.loc["main: topic comparison group, +/-6 months"], e.loc["placebo: ban moved 12 months earlier"]
     late = m.loc["matched on growth, months -12..-7 only"]
+    # Event-study path against subreddits matched on months -12..-7 only (coefficients relative to month -1).
+    late_path = paths["matched on growth, months -12..-7 only"].set_index("rel")["coef"]
     zero = np.isclose(df["y"], 0)
     pr.stats({
         "ban-n": pr.count(len(bans)), "ban-comparison-n": pr.count(len(comp)),
@@ -279,6 +281,11 @@ def export_paper(df, treated, controls, posts, est, pre_p, tb, matched):
         "ban-posts-did-ci": pr.ci(main["ci_low_pct"], main["ci_high_pct"]),
         "ban-posts-pretrend-p": pr.p_text(pre_p),
         "ban-posts-placebo": pr.pct(placebo["did_pct"], sign=True), "ban-posts-placebo-p": pr.p_text(placebo["p"]),
+        # Pre-ban trend of banned vs comparison subreddits (trend-break model, main sample), percent per month.
+        "ban-posts-pretrend-monthly": pr.pct(100 * np.expm1(tb["trend"][0]), d=0),
+        # Matched on months -12..-7: growth from month -7 to month -1, and the level at month 0 vs month -1.
+        "ban-matched-pre-growth": pr.pct(100 * np.expm1(-late_path[-7]), d=0),
+        "ban-matched-peak": pr.pct(100 * np.expm1(late_path[0]), d=0),
         "ban-matched-trend": pr.pct(late["trend_pct"], sign=True), "ban-matched-trend-p": pr.p_text(late["trend_p"]),
         "ban-matched-jump": pr.pct(late["jump_pct"], sign=True), "ban-matched-jump-p": pr.p_text(late["jump_p"]),
         "ban-matched-slope": pr.num(late["slope_change_pct"], sign=True) + "pp",

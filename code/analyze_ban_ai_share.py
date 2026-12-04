@@ -186,7 +186,7 @@ def leave_one_out(df):
         r = did(df[keep])
         if r:
             rows.append({"dropped": sub, "role": role, "stack": stack, "did_pp": r["did_pp"], "se_pp": r["se_pp"]})
-    return pd.DataFrame(rows).sort_values("did_pp")
+    return pd.DataFrame(rows).sort_values(["did_pp", "dropped"], kind="stable")
 
 
 def pre_ban_share(df):

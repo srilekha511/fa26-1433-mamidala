@@ -57,7 +57,7 @@ Two things to know before you start:
 - **Stopped downloads can be restarted.** The fetch scripts save as they go and skip what is already saved, so if
   one stops, run the same command again.
 
-**Shortcut:** `bash build_inputs.sh` runs steps 1 to 4 in order. Before the paid Pangram scoring, it shows how many
+**Shortcut:** `bash build_inputs.sh` (or `bash run_all.sh --fetch`, which then also builds everything) runs steps 1 to 4 in order. Before the paid Pangram scoring, it shows how many
 posts and words are left and asks before spending credits (`--yes` skips the question, `--no-paid` stops there). It
 skips the steps that only fed the committed hand coding (3.1, 3.2, 3.3 and 3.5) and never reruns the Substack draws.
 If it stops, run it again: finished downloads and scores are skipped. The steps below are what it runs, for doing
@@ -146,27 +146,30 @@ With the software and inputs in place, from the project root:
 bash run_all.sh
 ```
 
-It reruns the four Reddit analyses (`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`,
-`analyze_reddit_did.py`) and the three Substack ones (`analyze_substack_sample.py`, `analyze_substack_readers.py`,
-`analyze_substack_paper.py`), which overwrite every number (`output/*.txt`), table (`output/*.tex`) and figure
-(`output/*.pdf`) the paper reads, then builds the paper. **The PDF is `paper/paper.pdf`.**
+This one script cleans the data, reruns every analysis and builds the paper:
+
+1. **Cleaning**: `check_rule_dates.py` checks the hand-coded rule dates, `build_reddit_posts.py` rebuilds the cleaned
+   Reddit posts and subreddit-by-month panel from `data/raw/`, and `check_substack_pilot.py` checks the coded
+   Substack sheet.
+2. **Analysis**: the four Reddit analyses (`analyze_ban_did.py`, `analyze_ban_ai_share.py`, `analyze_ban_readers.py`,
+   `analyze_reddit_did.py`) and the three Substack ones (`analyze_substack_sample.py`, `analyze_substack_readers.py`,
+   `analyze_substack_paper.py`). They overwrite every number (`output/*.txt`), table (`output/*.tex`) and figure
+   (`output/*.pdf`) the paper reads; the paper has no hand-typed results.
+3. **Paper**: builds **`paper/paper.pdf`** with latexmk.
+
+To start from nothing (a fresh clone with no data), run `bash run_all.sh --fetch` instead: it first runs
+`build_inputs.sh` (section 2), then the three stages above. `bash run_all.sh --fetch --yes` also pays for the
+Pangram scoring without asking; `--fetch --no-paid` stops before it.
 
 ## Repository structure
 
 | Directory | Purpose |
 |---|---|
 | `code/` | Scripts used to acquire, clean, analyze, and visualize data |
-| `data/raw/` | Original source data; ignored by Git unless explicitly allowed |
-| `data/derived/` | Data created by the project's code; ignored by Git unless explicitly allowed |
+| `data/raw/` | Source data as downloaded (not in Git; its README lists each source and access date) |
+| `data/derived/` | Cleaned and scored data built by the code (not in Git) |
+| `data/hand_coded/` | Hand-coded inputs (in Git; its README documents each file) |
 | `output/` | Generated figures, tables, and other results |
 | `paper/` | The paper's LaTeX source (`paper-latex.tex`) and bibliography (`references.bib`); the build writes `paper.pdf` here |
+| `tests/` | Unit tests (`python3 -m pytest tests`) |
 | `docs/` | Project notes, including the Reddit analysis sample memo (`docs/analysis-sample-memo.md`) |
-
-## Working practices
-
-- Keep the `main` branch in a usable state.
-- Use GitHub issues to record consequential tasks, questions, and decisions.
-- Use short-lived branches to test important alternatives, then record the conclusion in the related issue.
-- Commit small, coherent changes with descriptive messages.
-- Never commit passwords, API keys, restricted data, or personally identifiable information.
-- Update this README whenever the reproduction steps or directory structure change.
